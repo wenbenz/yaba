@@ -1,4 +1,4 @@
-.PHONY: clean build test docker ui dev dev-server dev-ui proto
+.PHONY: clean build test docker ui dev dev-server dev-ui dev-web proto
 
 build: deps graphql
 	go build
@@ -25,6 +25,7 @@ lint:
 test:
 	go test ./...
 	cd ui && yarn test
+	cd web && npm test
 
 cover:
 	go test -v -race -covermode=atomic -coverprofile=coverage.out yaba/internal/... yaba/ui/...
@@ -36,10 +37,10 @@ docker:
 ui:
 	cd ui && yarn install --frozen-lockfile && yarn build
 
-# Local dev: Postgres in Docker, Go server on :9222, Vite on :3000 with hot reload.
+# Local dev: Postgres in Docker, Go server on :9222, web/ Vite on :5173 with hot reload.
 dev:
 	docker compose up -d db
-	$(MAKE) -j2 dev-server dev-ui
+	$(MAKE) -j2 dev-server dev-web
 
 dev-server:
 	env $$(grep -v '^#' docker.env | xargs) POSTGRES_URL=localhost:5432 \
@@ -47,3 +48,6 @@ dev-server:
 
 dev-ui:
 	cd ui && yarn install && yarn start
+
+dev-web:
+	cd web && npm install && npm run dev

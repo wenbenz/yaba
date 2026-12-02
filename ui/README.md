@@ -4,7 +4,7 @@ UI for YABA. Built into `ui/dist` and embedded in the Go binary.
 
 ## Setup
 
-From the repo root, `make dev` starts Postgres, the Go server (:9222), and this dev server (:3000).
+From the repo root, run `make dev` (Postgres, Go server on :9222), then `make dev-ui` for this dev server (:3000).
 
 ## Pages
 
