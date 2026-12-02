@@ -13,6 +13,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/setupTests.ts"],
-    coverage: { reporter: ["text", "lcovonly"] },
+    coverage: {
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/gen/**", "src/main.tsx"],
+      reporter: ["text", "lcovonly"],
+    },
   },
 });
