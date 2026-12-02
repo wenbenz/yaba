@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { toast } from "sonner";
 import { expect, it } from "vitest";
+import { Button } from "./button";
 import { Card, CardContent, CardHeader, CardTitle } from "./card";
 import { Checkbox } from "./checkbox";
 import {
@@ -10,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./dialog";
+import { Input } from "./input";
 import { Label } from "./label";
 import { Select } from "./select";
 import { Toaster } from "./sonner";
@@ -43,6 +45,10 @@ it("renders the palette primitives and shows a toast", async () => {
           </DialogHeader>
         </DialogContent>
       </Dialog>
+      <Input aria-label="Name" />
+      <Button variant="outline" size="sm">
+        Go
+      </Button>
       <Toaster />
     </>,
   );
