@@ -1,13 +1,13 @@
 # Building the code
 
 ```shell
-make dev     # Postgres in Docker, Go server on :9222, Vite on :3000 (hot reload)
+make dev     # Postgres in Docker, Go server on :9222, web/ Vite on :5173 (hot reload)
 make ui      # build the UI into ui/dist
 make build   # compile the binary; embeds whatever is in ui/dist
 make test    # Go + UI tests
 ```
 
-Local dev needs a `db_password.txt` (see README Quick Start). Open http://localhost:3000; Vite proxies `/graphql`, `/api` and `/rpc` to the Go server.
+Local dev needs a `db_password.txt` (see README Quick Start). Open http://localhost:5173; Vite proxies `/api` and `/rpc` to the Go server. For the old ui/ on :3000, also run `make dev-ui`.
 
 # Docker
 

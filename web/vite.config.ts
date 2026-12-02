@@ -4,5 +4,15 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  test: { environment: "jsdom", setupFiles: ["./src/setupTests.ts"] },
+  server: {
+    proxy: {
+      "/api": "http://localhost:9222",
+      "/rpc": "http://localhost:9222",
+    },
+  },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./src/setupTests.ts"],
+    coverage: { reporter: ["text", "lcovonly"] },
+  },
 });

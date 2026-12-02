@@ -9,7 +9,7 @@ YABA (Yet Another Budgeting App) is a self-hosted budgeting application. Backend
 ## Commands
 
 ```bash
-make dev         # Postgres (docker) + Go server :9222 + Vite :3000 with hot reload
+make dev         # Postgres (docker) + Go server :9222 + web/ Vite :5173 with hot reload
 make ui          # Build UI into ui/dist (run before make build to embed it)
 make build       # Generate GraphQL code + compile binary
 make test        # Go tests + UI tests

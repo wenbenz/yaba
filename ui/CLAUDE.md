@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About
 
-yaba-ui is a personal finance management dashboard (budgeting, expense tracking, payment methods, credit card rewards). It lives in `ui/` of the yaba repo; `yarn build` output (`ui/dist`) is embedded in the Go binary via `ui/ui.go`. In dev, Vite proxies to the Go server at `http://localhost:9222` (`make dev` from the repo root).
+yaba-ui is a personal finance management dashboard (budgeting, expense tracking, payment methods, credit card rewards). It lives in `ui/` of the yaba repo; `yarn build` output (`ui/dist`) is embedded in the Go binary via `ui/ui.go`. In dev, Vite proxies to the Go server at `http://localhost:9222` (`make dev`, then `make dev-ui`, from the repo root).
 
 ## Direction
 

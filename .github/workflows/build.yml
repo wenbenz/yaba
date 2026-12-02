@@ -8,7 +8,6 @@ on:
     branches: [ "main" ]
     tags: [ "v*" ]
   pull_request:
-    branches: [ "main" ]
 
 jobs:
   buildAndTest:
@@ -88,8 +87,14 @@ jobs:
         cache-dependency-path: web/package-lock.json
     - run: npm ci
     - run: npm run lint
-    - run: npm test
+    - run: npm test -- --coverage
     - run: npm run build
+    - name: Upload Codecov report
+      uses: codecov/codecov-action@v6.0.0
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        files: web/coverage/lcov.info
+        flags: web
 
   docker:
     runs-on: ubuntu-24.04
