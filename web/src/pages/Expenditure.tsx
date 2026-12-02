@@ -2,6 +2,7 @@ import type { MessageInitShape } from "@bufbuild/protobuf";
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { createColumnHelper } from "@tanstack/react-table";
+import { csvParseRows } from "d3-dsv";
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { toast } from "sonner";
@@ -34,16 +35,13 @@ function parseCsv(
   source: string,
   paymentMethodId: string,
 ): MessageInitShape<typeof NewExpenditureSchema>[] {
-  const [header, ...lines] = text.trim().split(/\r?\n/);
-  const cols = header
-    .toLowerCase()
-    .split(",")
-    .map((c) => c.trim());
+  const [header, ...lines] = csvParseRows(text.trim());
+  const cols = header.map((c) => c.trim().toLowerCase());
   return lines
-    .filter((line) => line.trim())
+    .filter((line) => line.join(""))
     .map((line) => {
       const row: Record<string, string> = Object.fromEntries(
-        line.split(",").map((v, i) => [cols[i], v.trim()]),
+        line.map((v, i) => [cols[i], v.trim()]),
       );
       return {
         date: timestampFromDate(new Date(row.date)),
