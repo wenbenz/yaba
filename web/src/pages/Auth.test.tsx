@@ -1,3 +1,6 @@
+import { createRouterTransport } from "@connectrpc/connect";
+import { TransportProvider } from "@connectrpc/connect-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, it, vi } from "vitest";
@@ -5,9 +8,17 @@ import { routes } from "../routes";
 
 const renderAt = (path: string) =>
   render(
-    <RouterProvider
-      router={createMemoryRouter(routes, { initialEntries: [path] })}
-    />,
+    <TransportProvider transport={createRouterTransport(() => {})}>
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <RouterProvider
+          router={createMemoryRouter(routes, { initialEntries: [path] })}
+        />
+      </QueryClientProvider>
+    </TransportProvider>,
   );
 
 async function submit(path: string, button: string, status: number) {
