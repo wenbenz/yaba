@@ -46,6 +46,7 @@ export default function Profile() {
             name="email"
             type="email"
             required
+            disabled={!data}
             key={email}
             defaultValue={email}
           />
