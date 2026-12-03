@@ -1,5 +1,10 @@
 import { create } from "@bufbuild/protobuf";
-import { useMutation, useQuery } from "@connectrpc/connect-query";
+import {
+  createConnectQueryKey,
+  useMutation,
+  useQuery,
+} from "@connectrpc/connect-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Legend, Pie, PieChart } from "recharts";
 import { Button } from "../components/ui/button";
@@ -62,6 +67,7 @@ function Editor({ initial }: { initial: BudgetData }) {
   const [status, setStatus] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const update = useMutation(BudgetService.method.updateBudget);
+  const queryClient = useQueryClient();
 
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -77,6 +83,15 @@ function Editor({ initial }: { initial: BudgetData }) {
       {
         onSuccess: (res) => {
           setBudget((cur) => (cur === next ? res.budget! : cur));
+          queryClient.setQueriesData(
+            {
+              queryKey: createConnectQueryKey({
+                schema: BudgetService.method.listBudgets,
+                cardinality: "finite",
+              }),
+            },
+            (old) => old && { ...old, budgets: [res.budget!] },
+          );
           setStatus("Saved");
         },
         onError: () => setStatus("Save failed"),
