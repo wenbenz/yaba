@@ -22,7 +22,7 @@ func TestListAllExpenditures(t *testing.T) {
 
 	pool := helper.GetTestPool()
 	owner := uuid.New()
-	endDate := time.Now()
+	endDate := time.Now().UTC().Truncate(24 * time.Hour)
 	startDate := endDate.AddDate(0, 0, -30)
 	generated := helper.NewTestDataGenerator(owner, 346).
 		GenerateExpenditures(10, owner, startDate, endDate)
@@ -90,7 +90,7 @@ func TestListExpenditures(t *testing.T) {
 	// Randomly make 10 of them have no categories
 	for range 10 {
 		for {
-			j := gofakeit.Number(0, numExpenditures)
+			j := gofakeit.Number(0, numExpenditures-1)
 			if generated[j].BudgetCategory != "" {
 				generated[j].BudgetCategory = ""
 
