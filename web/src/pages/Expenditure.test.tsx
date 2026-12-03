@@ -28,18 +28,16 @@ function renderPage() {
       listExpenditures: (req) => {
         requests.push(req);
         return {
-          expenditures: [
-            {
-              id: 1n,
-              name: "Coffee",
-              amount: 1234n,
-              date: utc(2024, 0, 5),
-              paymentMethodId: PM_ID,
-              budgetCategory: "Food",
-              rewardCategory: "DINING",
-              comment: "c",
-            },
-          ],
+          expenditures: Array(req.limit === 20 ? 11 : 1).fill({
+            id: 1n,
+            name: "Coffee",
+            amount: 1234n,
+            date: utc(2024, 0, 5),
+            paymentMethodId: PM_ID,
+            budgetCategory: "Food",
+            rewardCategory: "DINING",
+            comment: "c",
+          }),
         };
       },
       createExpenditures: (req) => {
@@ -115,6 +113,9 @@ it("requests the chosen method, category, UTC-midnight range and grown limit", a
       since: utc(now.getFullYear(), now.getMonth(), 15),
       until: utc(now.getFullYear(), now.getMonth(), 20),
     }),
+  );
+  await waitFor(() =>
+    expect(screen.getAllByRole("cell", { name: "Coffee" })).toHaveLength(11),
   );
 });
 

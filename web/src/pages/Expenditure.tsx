@@ -145,6 +145,7 @@ export default function Expenditure() {
         data={list.data?.expenditures ?? []}
         loading={list.isPending}
         error={list.error}
+        showAll
       />
       <Button
         variant="outline"
