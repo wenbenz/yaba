@@ -24,6 +24,7 @@
     "cn": "^0.5.2",
     "lucide-react": "^1.85.0",
     "papaparse": "^5.7.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.2.0",
     "react-day-picker": "^10.0.2",
     "react-dom": "^19.2.0",

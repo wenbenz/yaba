@@ -12,6 +12,7 @@ import { DateRangePicker } from "../components/ui/date-picker";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Select } from "../components/ui/select";
+import { Table, TableCell, TableHead, TableRow } from "../components/ui/table";
 import { BudgetService } from "../gen/yaba/v1/budget_pb";
 import {
   ExpenditureService,
@@ -20,6 +21,8 @@ import {
 } from "../gen/yaba/v1/expenditure_pb";
 import { PaymentMethodService } from "../gen/yaba/v1/payment_method_pb";
 import { formatMoney, parseMoney } from "../lib/money";
+import { readStatement } from "../lib/pdf";
+import type { Statement } from "../lib/statement";
 
 const helper = createColumnHelper<DataTableFeatures, Row>();
 
@@ -64,6 +67,7 @@ export default function Expenditure() {
   const [category, setCategory] = useState("");
   const [limit, setLimit] = useState(10);
   const [uploadMethodId, setUploadMethodId] = useState("");
+  const [pdf, setPdf] = useState<Statement & { file: string }>();
   const list = useQuery(ExpenditureService.method.listExpenditures, {
     since: range?.from && utc(range.from),
     until: range?.to && utc(range.to),
@@ -168,22 +172,32 @@ export default function Expenditure() {
           </Select>
         </Label>
         <Label>
-          Upload CSV
+          Upload CSV or PDF
           <Input
             type="file"
-            accept=".csv"
+            accept=".csv,.pdf"
             onChange={(e) => {
               const input = e.currentTarget;
               const file = input.files![0];
               input.value = "";
-              file
-                .text()
-                .then((text) =>
-                  create.mutate({
-                    expenditures: parseCsv(text, file.name, uploadMethodId),
-                  }),
-                )
-                .catch(fail);
+              if (/\.pdf$/i.test(file.name)) {
+                readStatement(file)
+                  .then((s) => {
+                    setPdf({ ...s, file: file.name });
+                    if (!s.rows.length)
+                      toast.error("No transaction rows matched");
+                  })
+                  .catch(fail);
+              } else {
+                file
+                  .text()
+                  .then((text) =>
+                    create.mutate({
+                      expenditures: parseCsv(text, file.name, uploadMethodId),
+                    }),
+                  )
+                  .catch(fail);
+              }
             }}
           />
         </Label>
@@ -194,6 +208,65 @@ export default function Expenditure() {
           Export
         </a>
       </div>
+      {pdf && (
+        <div className="flex flex-col gap-2">
+          <p>{pdf.rows.length} rows</p>
+          <Table>
+            <thead>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Page</TableHead>
+              </TableRow>
+            </thead>
+            <tbody>
+              {pdf.rows.map((r, i) => (
+                <TableRow key={i}>
+                  <TableCell>{r.date}</TableCell>
+                  <TableCell>{r.name}</TableCell>
+                  <TableCell>{formatMoney(r.amountCents)}</TableCell>
+                  <TableCell>{r.page}</TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </Table>
+          <details>
+            <summary>{pdf.ignored.length} lines ignored</summary>
+            <ul>
+              {pdf.ignored.map((l, i) => (
+                <li key={i}>
+                  page {l.page}: {l.text}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <div className="flex gap-2">
+            <Button
+              disabled={!pdf.rows.length}
+              onClick={() =>
+                create.mutate(
+                  {
+                    expenditures: pdf.rows.map((r) => ({
+                      date: timestampFromDate(new Date(r.date)),
+                      name: r.name,
+                      amount: r.amountCents,
+                      paymentMethodId: uploadMethodId,
+                      source: pdf.file,
+                    })),
+                  },
+                  { onSuccess: () => setPdf(undefined) },
+                )
+              }
+            >
+              Confirm
+            </Button>
+            <Button variant="outline" onClick={() => setPdf(undefined)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
