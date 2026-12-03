@@ -120,10 +120,11 @@ it("requests the chosen method, category, UTC-midnight range and grown limit", a
 });
 
 it("uploads parsed CSV rows with the chosen payment method, toasts and refetches", async () => {
+  vi.stubEnv("TZ", "Asia/Tokyo");
   const { requests, created } = renderPage();
   await screen.findByRole("cell", { name: "Visa" });
   const csv =
-    'Date,Amount,Description,Budget_Category,Reward_Category,Comment\r\n\r\n2024-02-03,5.50,Tea,Food,dining,hot\r\n2024-02-04,"1,000",Rent,Home,,"a, b"\r\n';
+    'Date,Amount,Description,Budget_Category,Reward_Category,Comment\r\n\r\n2024-02-03,5.50,Tea,Food,dining,hot\r\n2/4/2024,"1,000",Rent,Home,,"a, b"\r\n';
 
   fireEvent.change(screen.getByLabelText("Upload payment method"), {
     target: { value: PM_ID },
@@ -146,9 +147,10 @@ it("uploads parsed CSV rows with the chosen payment method, toasts and refetches
       comment: "hot",
       source: "bank.csv",
     },
-    { amount: 100000n, name: "Rent", comment: "a, b" },
+    { date: utc(2024, 1, 4), amount: 100000n, name: "Rent", comment: "a, b" },
   ]);
   await waitFor(() => expect(requests).toHaveLength(2));
+  vi.unstubAllEnvs();
 });
 
 it("toasts the server error when a header-only CSV is rejected", async () => {

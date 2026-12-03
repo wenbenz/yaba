@@ -44,7 +44,9 @@ function parseCsv(
       line.map((v, i) => [cols[i], v.trim()]),
     );
     return {
-      date: timestampFromDate(new Date(row.date)),
+      date: /^\d{4}-\d\d-\d\d$/.test(row.date)
+        ? timestampFromDate(new Date(row.date))
+        : utc(new Date(row.date)),
       amount: parseMoney(row.amount ?? "") ?? 0n,
       name: row.name ?? row.description,
       paymentMethodId,
