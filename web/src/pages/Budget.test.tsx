@@ -9,6 +9,7 @@ import {
 } from "@connectrpc/connect-query";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   BudgetService,
@@ -171,4 +172,38 @@ it("shows an error when budgets fail to load", async () => {
   });
   screen.getByText("Loading…");
   await screen.findByText("An unexpected error has occurred.");
+});
+
+it("creates the template once under StrictMode with a cached empty list", async () => {
+  const createBudget = vi.fn(({ name, incomes, expenses }) => ({
+    budget: { id: "b2", name, incomes, expenses },
+  }));
+  const transport = createRouterTransport((router) =>
+    router.service(BudgetService, {
+      listBudgets: () => ({ budgets: [] }),
+      createBudget,
+    }),
+  );
+  const client = new QueryClient();
+  client.setQueryData(
+    createConnectQueryKey({
+      schema: BudgetService.method.listBudgets,
+      input: { limit: 1 },
+      transport,
+      cardinality: "finite",
+    }),
+    { budgets: [] } as never,
+  );
+  render(
+    <StrictMode>
+      <TransportProvider transport={transport}>
+        <QueryClientProvider client={client}>
+          <Budget />
+        </QueryClientProvider>
+      </TransportProvider>
+    </StrictMode>,
+  );
+  await screen.findByDisplayValue("My Budget");
+  await act(() => new Promise((r) => setTimeout(r, 100)));
+  expect(createBudget).toHaveBeenCalledTimes(1);
 });

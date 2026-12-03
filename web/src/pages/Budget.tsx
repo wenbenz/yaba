@@ -44,7 +44,7 @@ export function Budget() {
   const { mutate, data, error } = useMutation(
     BudgetService.method.createBudget,
   );
-  const empty = list.data?.budgets.length === 0;
+  const empty = list.data?.budgets.length === 0 && !list.isFetching;
   useEffect(() => {
     if (empty) mutate(template);
   }, [empty, mutate]);
