@@ -53,6 +53,15 @@ it("rejects password-protected PDFs", async () => {
   );
 });
 
+it("rethrows other load errors unchanged", async () => {
+  const error = new Error("Invalid PDF structure.");
+  vi.mocked(getDocument).mockImplementation(
+    () => ({ promise: Promise.reject(error) }) as never,
+  );
+
+  await expect(readStatement(file)).rejects.toBe(error);
+});
+
 it("rejects PDFs without any non-blank text", async () => {
   load([[text(" ", 10, 740)], []]);
 
