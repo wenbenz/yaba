@@ -36,6 +36,7 @@ it("prefills the email and updates it", async () => {
   const updateProfile = vi.fn(() => ({}));
   renderProfile({ updateProfile });
 
+  expect(screen.getByLabelText("Email")).toBeDisabled();
   await screen.findByDisplayValue("old@example.com");
   type("Email", "new@example.com");
   fireEvent.click(screen.getByRole("button", { name: "Update email" }));
