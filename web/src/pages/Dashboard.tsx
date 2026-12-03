@@ -141,7 +141,7 @@ export default function Dashboard() {
               <ChartContainer>
                 <BarChart data={Object.values(byCategory)}>
                   <CartesianGrid vertical={false} />
-                  <XAxis dataKey="category" />
+                  <XAxis dataKey="category" interval={0} />
                   <YAxis width={80} tickFormatter={fmt} />
                   <Tooltip formatter={(v) => fmt(Number(v))} />
                   <Legend />
