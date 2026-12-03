@@ -3,7 +3,10 @@ import {
   createRouterTransport,
   type ServiceImpl,
 } from "@connectrpc/connect";
-import { TransportProvider } from "@connectrpc/connect-query";
+import {
+  createConnectQueryKey,
+  TransportProvider,
+} from "@connectrpc/connect-query";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -33,12 +36,15 @@ function renderPage(impl: Partial<ServiceImpl<typeof BudgetService>>) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  return render(
-    <TransportProvider transport={transport}>
-      <QueryClientProvider client={client}>
-        <Budget />
-      </QueryClientProvider>
-    </TransportProvider>,
+  return Object.assign(
+    render(
+      <TransportProvider transport={transport}>
+        <QueryClientProvider client={client}>
+          <Budget />
+        </QueryClientProvider>
+      </TransportProvider>,
+    ),
+    { client },
   );
 }
 
@@ -63,7 +69,7 @@ it("edits the budget and autosaves the final state once", async () => {
       expenses: req.budget!.expenses.map((e) => ({ ...e, id: e.id || "e3" })),
     },
   }));
-  await load({ updateBudget: update });
+  const { client } = await load({ updateBudget: update });
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(update).not.toHaveBeenCalled();
   expect(screen.getAllByRole("button", { name: "Remove" })).toHaveLength(2);
@@ -95,6 +101,14 @@ it("edits the budget and autosaves the final state once", async () => {
     },
     updateMask: { paths: ["name", "incomes", "expenses"] },
   });
+  expect(
+    client.getQueriesData({
+      queryKey: createConnectQueryKey({
+        schema: BudgetService.method.listBudgets,
+        cardinality: "finite",
+      }),
+    })[0][1],
+  ).toMatchObject({ budgets: [{ name: "Home" }] });
   screen.getByText(/\$100\.00/);
   screen.getByText(/\$250\.00/);
   expect(screen.getByText(/-\$150\.00/)).toHaveClass("text-destructive");
