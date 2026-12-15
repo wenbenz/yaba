@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { formatMoney, parseMoney } from "./money";
 
-it("formats bigint cents as en-US dollars", () => {
+it("formats bigint cents as en-CA dollars", () => {
   expect(formatMoney(123456n)).toBe("$1,234.56");
   expect(formatMoney(-5n)).toBe("-$0.05");
   expect(formatMoney(0n)).toBe("$0.00");
