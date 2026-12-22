@@ -1,10 +1,10 @@
-const usd = new Intl.NumberFormat("en-US", {
+const cad = new Intl.NumberFormat("en-CA", {
   style: "currency",
-  currency: "USD",
+  currency: "CAD",
 });
 
 export function formatMoney(cents: bigint): string {
-  return usd.format(Number(cents) / 100);
+  return cad.format(Number(cents) / 100);
 }
 
 export function parseMoney(text: string): bigint | undefined {
