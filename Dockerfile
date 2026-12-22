@@ -16,7 +16,6 @@ RUN go mod download
 COPY errors ./errors/
 COPY gen ./gen/
 COPY config/*.go ./config/
-COPY graph/ ./graph/
 COPY internal ./internal/
 COPY web/*.go ./web/
 COPY --from=web-builder /web/dist ./web/dist/

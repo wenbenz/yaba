@@ -1,23 +1,17 @@
 .PHONY: clean build test docker ui dev dev-server dev-web proto
 
-build: deps graphql
+build: deps
 	go build
 
 deps:
 	go get
-
-graphql: graph/server/generated.go graph/model/models_gen.go
-
-graph/server/generated.go: deps
-	go run github.com/99designs/gqlgen generate
 
 # Regenerate Go (gen/) and TS (web/src/gen/) code from proto/. Requires the buf CLI.
 proto:
 	buf generate
 
 clean:
-	rm ./graph/client/generated.go ./graph/model/models_gen.go ./graph/server/generated.go \
-		./yaba ./coverage.out
+	rm ./yaba ./coverage.out
 
 lint:
 	golangci-lint run --fix
