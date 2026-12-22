@@ -1,12 +1,23 @@
 import type { RouteObject } from "react-router";
+import { Budget } from "./pages/Budget";
 import Dashboard from "./pages/Dashboard";
+import Expenditure from "./pages/Expenditure";
 import Shell from "./Shell";
+import Auth from "./pages/Auth";
+import { privacy, terms } from "./pages/Legal";
 
 export const routes: RouteObject[] = [
-  { path: "/login", element: <h1>Sign in</h1> },
+  { path: "/login", element: <Auth /> },
+  { path: "/register", element: <Auth register /> },
+  { path: "/privacy", element: privacy },
+  { path: "/terms", element: terms },
   {
     path: "/",
     element: <Shell />,
-    children: [{ index: true, element: <Dashboard /> }],
+    children: [
+      { index: true, element: <Dashboard /> },
+      { path: "budget", element: <Budget /> },
+      { path: "expenditure", element: <Expenditure /> },
+    ],
   },
 ];
