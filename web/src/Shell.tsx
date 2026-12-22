@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { Button } from "./components/ui/button";
 
 const sections = [
   ["Dashboard", "/"],
@@ -27,8 +28,11 @@ export default function Shell() {
         </nav>
       </aside>
       <div className="flex flex-1 flex-col">
-        <header className="border-b border-border px-6 py-4 font-semibold">
+        <header className="flex items-center justify-between border-b border-border px-6 py-4 font-semibold">
           YABA
+          <form method="post" action="/api/logout">
+            <Button variant="ghost" size="sm">Log out</Button>
+          </form>
         </header>
         <main className="flex-1 p-6">
           <Outlet />
