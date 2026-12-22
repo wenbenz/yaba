@@ -3,6 +3,7 @@ import { Budget } from "./pages/Budget";
 import Dashboard from "./pages/Dashboard";
 import Expenditure from "./pages/Expenditure";
 import PaymentMethods from "./pages/PaymentMethods";
+import Profile from "./pages/Profile";
 import RewardCards from "./pages/RewardCards";
 import Shell from "./Shell";
 import Auth from "./pages/Auth";
@@ -21,6 +22,7 @@ export const routes: RouteObject[] = [
       { path: "budget", element: <Budget /> },
       { path: "expenditure", element: <Expenditure /> },
       { path: "payment-methods", element: <PaymentMethods /> },
+      { path: "profile", element: <Profile /> },
       { path: "reward-cards", element: <RewardCards /> },
     ],
   },
