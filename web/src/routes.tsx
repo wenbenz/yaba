@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 import { Budget } from "./pages/Budget";
 import Dashboard from "./pages/Dashboard";
 import Expenditure from "./pages/Expenditure";
@@ -24,6 +24,8 @@ export const routes: RouteObject[] = [
       { path: "payment-methods", element: <PaymentMethods /> },
       { path: "profile", element: <Profile /> },
       { path: "reward-cards", element: <RewardCards /> },
+      { path: "dashboard", element: <Navigate to="/" replace /> },
+      { path: "browse", element: <Navigate to="/reward-cards" replace /> },
     ],
   },
 ];

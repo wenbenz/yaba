@@ -1,5 +1,5 @@
-// Package ui embeds the built React app and serves it as a single-page app.
-package ui
+// Package web embeds the built React app and serves it as a single-page app.
+package web
 
 import (
 	"embed"
@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// dist holds the output of `yarn build`. Only .gitkeep is present until the UI is built.
+// dist holds the output of `npm run build`. Only .gitkeep is present until the UI is built.
 //
 //go:embed all:dist
 var dist embed.FS

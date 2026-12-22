@@ -36,7 +36,7 @@ graph TD
 | `internal/test/` | Shared test helpers (testcontainers PostgreSQL setup) |
 | `errors/` | Sentinel error types: `InvalidInput`, `InvalidState`, `NoSuchElement`, `Unauthorized` |
 | `migrations/` | Sequential SQL migration files managed by `golang-migrate` |
-| `ui/` | React frontend |
+| `web/` | React frontend |
 
 ## Key Components
 
