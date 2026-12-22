@@ -225,7 +225,9 @@ function Editor({ initial }: { initial: BudgetData }) {
           {budget.expenses.map((e, i) => e.isSlack && row(e, i))}
           <p>Total income: {formatMoney(income)}</p>
           <p>Total expenses: {formatMoney(expenses)}</p>
-          <p className={income < expenses ? "text-destructive" : undefined}>
+          <p
+            className={income < expenses ? "text-destructive" : "text-success"}
+          >
             Extra: {formatMoney(income - expenses)}
           </p>
           <p
