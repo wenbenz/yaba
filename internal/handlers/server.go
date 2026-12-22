@@ -2,12 +2,8 @@ package handlers
 
 import (
 	"fmt"
-	"github.com/99designs/gqlgen/graphql/handler"
-	"github.com/99designs/gqlgen/graphql/handler/extension"
-	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"net/http"
-	"yaba/graph/server"
 	"yaba/internal/auth"
 	"yaba/internal/rpc"
 	"yaba/web"
@@ -15,16 +11,6 @@ import (
 
 func BuildServerHandler(pool *pgxpool.Pool) (http.Handler, error) {
 	mux := http.NewServeMux()
-
-	gqlHandler := handler.New(server.NewExecutableSchema(server.Config{Resolvers: &Resolver{
-		Pool: pool,
-	}}))
-	gqlHandler.AddTransport(transport.GET{})
-	gqlHandler.AddTransport(transport.POST{})
-	gqlHandler.AddTransport(transport.MultipartForm{})
-	gqlHandler.Use(extension.Introspection{})
-
-	mux.Handle("/graphql", auth.NewAuthRequired(gqlHandler))
 
 	mux.Handle("/api/health", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
