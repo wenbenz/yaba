@@ -2,12 +2,12 @@
 
 ```shell
 make dev     # Postgres in Docker, Go server on :9222, web/ Vite on :5173 (hot reload)
-make ui      # build the UI into ui/dist
-make build   # compile the binary; embeds whatever is in ui/dist
+make ui      # build the UI into web/dist
+make build   # compile the binary; embeds whatever is in web/dist
 make test    # Go + UI tests
 ```
 
-Local dev needs a `db_password.txt` (see README Quick Start). Open http://localhost:5173; Vite proxies `/api` and `/rpc` to the Go server. For the old ui/ on :3000, also run `make dev-ui`.
+Local dev needs a `db_password.txt` (see README Quick Start). Open http://localhost:5173; Vite proxies `/api` and `/rpc` to the Go server.
 
 # Docker
 
@@ -79,7 +79,7 @@ Requires the [buf CLI](https://buf.build/docs/installation).
 
 1. Edit protos under `proto/yaba/v1/`.
 2. Run `make proto` (`buf generate` using BSR remote plugins).
-3. Commit the generated `gen/`, `ui/gen/` and `web/src/gen/` code.
+3. Commit the generated `gen/` and `web/src/gen/` code.
 
 After changing deps in `buf.yaml`, run `buf dep update`.
 

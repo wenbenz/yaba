@@ -1,11 +1,11 @@
-package ui_test
+package web_test
 
 import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"testing/fstest"
-	"yaba/ui"
+	"yaba/web"
 
 	"github.com/stretchr/testify/require"
 )
@@ -17,7 +17,7 @@ func TestHandler(t *testing.T) {
 		"index.html":    {Data: []byte("index")},
 		"assets/app.js": {Data: []byte("app")},
 	}
-	handler := ui.Handler(assets)
+	handler := web.Handler(assets)
 
 	for path, want := range map[string]string{
 		"/":              "index",
@@ -36,6 +36,6 @@ func TestHandler(t *testing.T) {
 func TestAssets(t *testing.T) {
 	t.Parallel()
 
-	_, err := ui.Assets()
+	_, err := web.Assets()
 	require.NoError(t, err)
 }

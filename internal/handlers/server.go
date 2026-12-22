@@ -10,7 +10,7 @@ import (
 	"yaba/graph/server"
 	"yaba/internal/auth"
 	"yaba/internal/rpc"
-	"yaba/ui"
+	"yaba/web"
 )
 
 func BuildServerHandler(pool *pgxpool.Pool) (http.Handler, error) {
@@ -40,12 +40,12 @@ func BuildServerHandler(pool *pgxpool.Pool) (http.Handler, error) {
 
 	mux.Handle("/rpc/", rpc.NewHandler(pool))
 
-	assets, err := ui.Assets()
+	assets, err := web.Assets()
 	if err != nil {
 		return nil, fmt.Errorf("could not load ui assets: %w", err)
 	}
 
-	mux.Handle("/", ui.Handler(assets))
+	mux.Handle("/", web.Handler(assets))
 
 	var h http.Handler = mux
 
