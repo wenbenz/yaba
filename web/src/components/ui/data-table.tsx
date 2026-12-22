@@ -59,7 +59,7 @@ export function DataTable<TData extends RowData>({
 
   return (
     <div>
-      <div className="overflow-hidden rounded-md border">
+      <div className="overflow-x-auto rounded-md border">
         <Table>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (

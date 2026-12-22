@@ -95,7 +95,7 @@ export default function RewardCards() {
 
   return (
     <div className="grid gap-4">
-      <div className="flex items-end gap-2">
+      <div className="flex flex-wrap items-end gap-2 md:flex-nowrap">
         {filterFields.map(([key, label]) => (
           <Label key={key}>
             {label}
