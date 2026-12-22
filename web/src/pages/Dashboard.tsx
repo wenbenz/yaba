@@ -97,7 +97,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <DateRangePicker
           value={range}
@@ -110,7 +110,7 @@ export default function Dashboard() {
       {error ? (
         <p role="alert">Could not load the dashboard.</p>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>Budget vs spending</CardTitle>
