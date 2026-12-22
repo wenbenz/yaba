@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router";
 import { Budget } from "./pages/Budget";
 import Dashboard from "./pages/Dashboard";
 import Expenditure from "./pages/Expenditure";
+import PaymentMethods from "./pages/PaymentMethods";
 import RewardCards from "./pages/RewardCards";
 import Shell from "./Shell";
 import Auth from "./pages/Auth";
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <Dashboard /> },
       { path: "budget", element: <Budget /> },
       { path: "expenditure", element: <Expenditure /> },
+      { path: "payment-methods", element: <PaymentMethods /> },
       { path: "reward-cards", element: <RewardCards /> },
     ],
   },
