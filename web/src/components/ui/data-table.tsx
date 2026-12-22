@@ -34,13 +34,20 @@ export function DataTable<TData extends RowData>({
   data,
   loading,
   error,
+  showAll,
 }: {
   columns: ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
   loading?: boolean;
   error?: Error | null;
+  showAll?: boolean;
 }) {
-  const table = useTable({ features, columns, data });
+  const table = useTable({
+    features,
+    columns,
+    data,
+    manualPagination: showAll,
+  });
   const rows = table.getRowModel().rows;
   const message = loading
     ? "Loading…"
@@ -109,24 +116,26 @@ export function DataTable<TData extends RowData>({
           </tbody>
         </Table>
       </div>
-      <div className="flex justify-end gap-2 py-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          Next
-        </Button>
-      </div>
+      {!showAll && (
+        <div className="flex justify-end gap-2 py-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
