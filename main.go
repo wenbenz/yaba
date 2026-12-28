@@ -9,7 +9,9 @@ import (
 	"os"
 	"time"
 	"yaba/internal/database"
+	"yaba/internal/email"
 	"yaba/internal/handlers"
+	"yaba/internal/reminder"
 
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database/postgres"
@@ -42,6 +44,10 @@ func main() {
 	}
 
 	log.Println("Migrations applied successfully!")
+
+	if addr := os.Getenv("SMTP_ADDR"); addr != "" {
+		go reminder.Start(pool, email.Sender{Addr: addr, From: os.Getenv("SMTP_FROM")}.Send)
+	}
 
 	rootHandler, err := handlers.BuildServerHandler(pool)
 	if err != nil {

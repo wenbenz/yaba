@@ -32,18 +32,22 @@ function renderProfile(impl: Partial<ServiceImpl<typeof UserService>>) {
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-it("prefills the email and updates it", async () => {
+it("prefills the profile and updates it", async () => {
   const updateProfile = vi.fn(() => ({}));
   renderProfile({ updateProfile });
 
   expect(screen.getByLabelText("Email")).toBeDisabled();
   await screen.findByDisplayValue("old@example.com");
   type("Email", "new@example.com");
-  fireEvent.click(screen.getByRole("button", { name: "Update email" }));
+  fireEvent.click(screen.getByLabelText("Email me before my cards renew"));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-  await screen.findByText("Email updated");
+  await screen.findByText("Profile updated");
   expect(updateProfile).toHaveBeenCalledWith(
-    expect.objectContaining({ email: "new@example.com" }),
+    expect.objectContaining({
+      email: "new@example.com",
+      emailReminders: true,
+    }),
     expect.anything(),
   );
 });

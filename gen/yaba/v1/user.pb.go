@@ -28,9 +28,11 @@ type Profile struct {
 	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Username string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
 	// Empty when unset.
-	Email         string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Email string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	// Whether to email the user before their cards renew.
+	EmailReminders bool `protobuf:"varint,4,opt,name=email_reminders,json=emailReminders,proto3" json:"email_reminders,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Profile) Reset() {
@@ -82,6 +84,13 @@ func (x *Profile) GetEmail() string {
 		return x.Email
 	}
 	return ""
+}
+
+func (x *Profile) GetEmailReminders() bool {
+	if x != nil {
+		return x.EmailReminders
+	}
+	return false
 }
 
 type GetProfileRequest struct {
@@ -165,10 +174,11 @@ func (x *GetProfileResponse) GetProfile() *Profile {
 }
 
 type UpdateProfileRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Email          string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	EmailReminders bool                   `protobuf:"varint,2,opt,name=email_reminders,json=emailReminders,proto3" json:"email_reminders,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpdateProfileRequest) Reset() {
@@ -206,6 +216,13 @@ func (x *UpdateProfileRequest) GetEmail() string {
 		return x.Email
 	}
 	return ""
+}
+
+func (x *UpdateProfileRequest) GetEmailReminders() bool {
+	if x != nil {
+		return x.EmailReminders
+	}
+	return false
 }
 
 type UpdateProfileResponse struct {
@@ -344,17 +361,19 @@ var File_yaba_v1_user_proto protoreflect.FileDescriptor
 
 const file_yaba_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x12yaba/v1/user.proto\x12\ayaba.v1\x1a\x1bbuf/validate/validate.proto\"K\n" +
+	"\x12yaba/v1/user.proto\x12\ayaba.v1\x1a\x1bbuf/validate/validate.proto\"t\n" +
 	"\aProfile\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x14\n" +
-	"\x05email\x18\x03 \x01(\tR\x05email\"\x13\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12'\n" +
+	"\x0femail_reminders\x18\x04 \x01(\bR\x0eemailReminders\"\x13\n" +
 	"\x11GetProfileRequest\"@\n" +
 	"\x12GetProfileResponse\x12*\n" +
-	"\aprofile\x18\x01 \x01(\v2\x10.yaba.v1.ProfileR\aprofile\"8\n" +
+	"\aprofile\x18\x01 \x01(\v2\x10.yaba.v1.ProfileR\aprofile\"a\n" +
 	"\x14UpdateProfileRequest\x12 \n" +
 	"\x05email\x18\x01 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02`\x01R\x05email\"C\n" +
+	"\xbaH\a\xc8\x01\x01r\x02`\x01R\x05email\x12'\n" +
+	"\x0femail_reminders\x18\x02 \x01(\bR\x0eemailReminders\"C\n" +
 	"\x15UpdateProfileResponse\x12*\n" +
 	"\aprofile\x18\x01 \x01(\v2\x10.yaba.v1.ProfileR\aprofile\"w\n" +
 	"\x15ChangePasswordRequest\x122\n" +

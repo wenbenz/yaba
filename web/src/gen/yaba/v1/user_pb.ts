@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file yaba/v1/user.proto.
  */
 export const file_yaba_v1_user: GenFile = /*@__PURE__*/
-  fileDesc("ChJ5YWJhL3YxL3VzZXIucHJvdG8SB3lhYmEudjEiNgoHUHJvZmlsZRIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRINCgVlbWFpbBgDIAEoCSITChFHZXRQcm9maWxlUmVxdWVzdCI3ChJHZXRQcm9maWxlUmVzcG9uc2USIQoHcHJvZmlsZRgBIAEoCzIQLnlhYmEudjEuUHJvZmlsZSIxChRVcGRhdGVQcm9maWxlUmVxdWVzdBIZCgVlbWFpbBgBIAEoCUIKukgHyAEBcgJgASI6ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USIQoHcHJvZmlsZRgBIAEoCzIQLnlhYmEudjEuUHJvZmlsZSJZChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSIQoQY3VycmVudF9wYXNzd29yZBgBIAEoCUIHukgEcgIQARIdCgxuZXdfcGFzc3dvcmQYAiABKAlCB7pIBHICEAEiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZTL8AQoLVXNlclNlcnZpY2USSgoKR2V0UHJvZmlsZRIaLnlhYmEudjEuR2V0UHJvZmlsZVJlcXVlc3QaGy55YWJhLnYxLkdldFByb2ZpbGVSZXNwb25zZSIDkAIBEk4KDVVwZGF0ZVByb2ZpbGUSHS55YWJhLnYxLlVwZGF0ZVByb2ZpbGVSZXF1ZXN0Gh4ueWFiYS52MS5VcGRhdGVQcm9maWxlUmVzcG9uc2USUQoOQ2hhbmdlUGFzc3dvcmQSHi55YWJhLnYxLkNoYW5nZVBhc3N3b3JkUmVxdWVzdBofLnlhYmEudjEuQ2hhbmdlUGFzc3dvcmRSZXNwb25zZUJuCgtjb20ueWFiYS52MUIJVXNlclByb3RvUAFaF3lhYmEvZ2VuL3lhYmEvdjE7eWFiYXYxogIDWVhYqgIHWWFiYS5WMcoCB1lhYmFcVjHiAhNZYWJhXFYxXEdQQk1ldGFkYXRh6gIIWWFiYTo6VjFiBnByb3RvMw", [file_buf_validate_validate]);
+  fileDesc("ChJ5YWJhL3YxL3VzZXIucHJvdG8SB3lhYmEudjEiTwoHUHJvZmlsZRIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRINCgVlbWFpbBgDIAEoCRIXCg9lbWFpbF9yZW1pbmRlcnMYBCABKAgiEwoRR2V0UHJvZmlsZVJlcXVlc3QiNwoSR2V0UHJvZmlsZVJlc3BvbnNlEiEKB3Byb2ZpbGUYASABKAsyEC55YWJhLnYxLlByb2ZpbGUiSgoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSGQoFZW1haWwYASABKAlCCrpIB8gBAXICYAESFwoPZW1haWxfcmVtaW5kZXJzGAIgASgIIjoKFVVwZGF0ZVByb2ZpbGVSZXNwb25zZRIhCgdwcm9maWxlGAEgASgLMhAueWFiYS52MS5Qcm9maWxlIlkKFUNoYW5nZVBhc3N3b3JkUmVxdWVzdBIhChBjdXJyZW50X3Bhc3N3b3JkGAEgASgJQge6SARyAhABEh0KDG5ld19wYXNzd29yZBgCIAEoCUIHukgEcgIQASIYChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlMvwBCgtVc2VyU2VydmljZRJKCgpHZXRQcm9maWxlEhoueWFiYS52MS5HZXRQcm9maWxlUmVxdWVzdBobLnlhYmEudjEuR2V0UHJvZmlsZVJlc3BvbnNlIgOQAgESTgoNVXBkYXRlUHJvZmlsZRIdLnlhYmEudjEuVXBkYXRlUHJvZmlsZVJlcXVlc3QaHi55YWJhLnYxLlVwZGF0ZVByb2ZpbGVSZXNwb25zZRJRCg5DaGFuZ2VQYXNzd29yZBIeLnlhYmEudjEuQ2hhbmdlUGFzc3dvcmRSZXF1ZXN0Gh8ueWFiYS52MS5DaGFuZ2VQYXNzd29yZFJlc3BvbnNlQm4KC2NvbS55YWJhLnYxQglVc2VyUHJvdG9QAVoXeWFiYS9nZW4veWFiYS92MTt5YWJhdjGiAgNZWFiqAgdZYWJhLlYxygIHWWFiYVxWMeICE1lhYmFcVjFcR1BCTWV0YWRhdGHqAghZYWJhOjpWMWIGcHJvdG8z", [file_buf_validate_validate]);
 
 /**
  * Profile is the signed-in user's account.
@@ -35,6 +35,13 @@ export type Profile = Message<"yaba.v1.Profile"> & {
    * @generated from field: string email = 3;
    */
   email: string;
+
+  /**
+   * Whether to email the user before their cards renew.
+   *
+   * @generated from field: bool email_reminders = 4;
+   */
+  emailReminders: boolean;
 };
 
 /**
@@ -82,6 +89,11 @@ export type UpdateProfileRequest = Message<"yaba.v1.UpdateProfileRequest"> & {
    * @generated from field: string email = 1;
    */
   email: string;
+
+  /**
+   * @generated from field: bool email_reminders = 2;
+   */
+  emailReminders: boolean;
 };
 
 /**

@@ -10,6 +10,8 @@ message Profile {
   string username = 2;
   // Empty when unset.
   string email = 3;
+  // Whether to email the user before their cards renew.
+  bool email_reminders = 4;
 }
 
 // UserService manages the signed-in user's account.
@@ -32,6 +34,7 @@ message UpdateProfileRequest {
     (buf.validate.field).required = true,
     (buf.validate.field).string.email = true
   ];
+  bool email_reminders = 2;
 }
 
 message UpdateProfileResponse {

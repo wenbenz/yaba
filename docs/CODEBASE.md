@@ -32,6 +32,8 @@ graph TD
 | `internal/model/` | Domain types |
 | `internal/ctxutil/` | Typed context accessors for user/session values |
 | `internal/user/` | User service logic |
+| `internal/email/` | Sends email over SMTP |
+| `internal/reminder/` | Daily job that emails users before their cards renew |
 | `internal/test/` | Shared test helpers (testcontainers PostgreSQL setup) |
 | `errors/` | Sentinel error types: `InvalidInput`, `InvalidState`, `NoSuchElement`, `Unauthorized` |
 | `migrations/` | Sequential SQL migration files managed by `golang-migrate` |
