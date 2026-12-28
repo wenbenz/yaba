@@ -1,8 +1,6 @@
-import type { MessageInitShape } from "@bufbuild/protobuf";
-import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { createColumnHelper } from "@tanstack/react-table";
-import Papa from "papaparse";
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { toast } from "sonner";
@@ -15,48 +13,16 @@ import { Select } from "../components/ui/select";
 import { BudgetService } from "../gen/yaba/v1/budget_pb";
 import {
   ExpenditureService,
-  NewExpenditureSchema,
   type Expenditure as Row,
 } from "../gen/yaba/v1/expenditure_pb";
 import { PaymentMethodService } from "../gen/yaba/v1/payment_method_pb";
-import { formatMoney, parseMoney } from "../lib/money";
+import { utc } from "../lib/date";
+import { formatMoney } from "../lib/money";
+import { accept, readExpenditures } from "../lib/upload";
 
 const helper = createColumnHelper<DataTableFeatures, Row>();
 
-const utc = (d: Date) =>
-  timestampFromDate(
-    new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())),
-  );
-
 const fail = (e: Error) => toast.error(e.message);
-
-function parseCsv(
-  text: string,
-  source: string,
-  paymentMethodId: string,
-): MessageInitShape<typeof NewExpenditureSchema>[] {
-  const [header, ...lines] = Papa.parse<string[]>(text, {
-    skipEmptyLines: true,
-  }).data;
-  const cols = header.map((c) => c.trim().toLowerCase());
-  return lines.map((line) => {
-    const row: Record<string, string> = Object.fromEntries(
-      line.map((v, i) => [cols[i], v.trim()]),
-    );
-    return {
-      date: /^\d{4}-\d\d-\d\d$/.test(row.date)
-        ? timestampFromDate(new Date(row.date))
-        : utc(new Date(row.date)),
-      amount: parseMoney(row.amount ?? "") ?? 0n,
-      name: row.name ?? row.description,
-      paymentMethodId,
-      budgetCategory: row.budget_category,
-      rewardCategory: row.reward_category?.toUpperCase(),
-      comment: row.comment,
-      source,
-    };
-  });
-}
 
 export default function Expenditure() {
   const [range, setRange] = useState<DateRange>();
@@ -168,21 +134,16 @@ export default function Expenditure() {
           </Select>
         </Label>
         <Label>
-          Upload CSV
+          Upload file
           <Input
             type="file"
-            accept=".csv"
+            accept={accept}
             onChange={(e) => {
               const input = e.currentTarget;
               const file = input.files![0];
               input.value = "";
-              file
-                .text()
-                .then((text) =>
-                  create.mutate({
-                    expenditures: parseCsv(text, file.name, uploadMethodId),
-                  }),
-                )
+              readExpenditures(file, uploadMethodId)
+                .then((expenditures) => create.mutate({ expenditures }))
                 .catch(fail);
             }}
           />

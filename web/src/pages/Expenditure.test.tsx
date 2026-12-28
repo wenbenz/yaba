@@ -129,7 +129,7 @@ it("uploads parsed CSV rows with the chosen payment method, toasts and refetches
   fireEvent.change(screen.getByLabelText("Upload payment method"), {
     target: { value: PM_ID },
   });
-  fireEvent.change(screen.getByLabelText("Upload CSV"), {
+  fireEvent.change(screen.getByLabelText("Upload file"), {
     target: { files: [{ name: "bank.csv", text: async () => csv }] },
   });
 
@@ -156,7 +156,7 @@ it("uploads parsed CSV rows with the chosen payment method, toasts and refetches
 it("toasts the server error when a header-only CSV is rejected", async () => {
   renderPage();
 
-  fireEvent.change(screen.getByLabelText("Upload CSV"), {
+  fireEvent.change(screen.getByLabelText("Upload file"), {
     target: {
       files: [{ name: "empty.csv", text: async () => "date,amount\n" }],
     },
@@ -165,6 +165,21 @@ it("toasts the server error when a header-only CSV is rejected", async () => {
   await waitFor(() =>
     expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("bad")),
   );
+});
+
+it("toasts an unsupported file type without uploading", async () => {
+  const { created } = renderPage();
+
+  fireEvent.change(screen.getByLabelText("Upload file"), {
+    target: { files: [{ name: "bank.xlsx" }] },
+  });
+
+  await waitFor(() =>
+    expect(toast.error).toHaveBeenCalledWith(
+      "Can't read bank.xlsx. Supported: .csv",
+    ),
+  );
+  expect(created).toHaveLength(0);
 });
 
 it("links Export to the all-time expenditure download", () => {
