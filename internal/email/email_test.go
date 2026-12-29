@@ -39,6 +39,8 @@ func serveSMTP(listener net.Listener) string {
 			_ = client.PrintfLine("250 ok")
 		case line == "QUIT":
 			_ = client.PrintfLine("221 bye")
+		case strings.HasPrefix(line, "RCPT TO:") && line != "RCPT TO:<user@example.com>":
+			_ = client.PrintfLine("550 no such user")
 		default:
 			_ = client.PrintfLine("250 ok")
 		}

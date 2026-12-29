@@ -6,7 +6,7 @@ import {
 } from "@connectrpc/connect";
 import { TransportProvider } from "@connectrpc/connect-query";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Toaster } from "../components/ui/sonner";
 import { EmailReminder, UserService } from "../gen/yaba/v1/user_pb";
@@ -15,12 +15,7 @@ import Profile from "./Profile";
 function renderProfile(impl: Partial<ServiceImpl<typeof UserService>>) {
   const transport = createRouterTransport((router) =>
     router.service(UserService, {
-      getProfile: () => ({
-        profile: {
-          email: "old@example.com",
-          emailReminders: [EmailReminder.CANCEL_BY],
-        },
-      }),
+      getProfile: () => ({ profile: { email: "old@example.com" } }),
       ...impl,
     }),
   );
@@ -37,34 +32,30 @@ function renderProfile(impl: Partial<ServiceImpl<typeof UserService>>) {
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
-it("prefills the profile and updates it", async () => {
+it.each([
+  { change: "opts in", saved: [], sent: [EmailReminder.CANCEL_BY] },
+  { change: "opts out", saved: [EmailReminder.CANCEL_BY], sent: [] },
+])("updates the email and $change", async ({ saved, sent }) => {
   const updateProfile = vi.fn(() => ({}));
-  renderProfile({ updateProfile });
+  renderProfile({
+    getProfile: () => ({
+      profile: { email: "old@example.com", emailReminders: saved },
+    }),
+    updateProfile,
+  });
   const checkboxLabel = "Email me before a card's cancel-by date";
 
   expect(screen.getByLabelText("Email")).toBeDisabled();
   expect(screen.getByLabelText(checkboxLabel)).toBeDisabled();
   await screen.findByDisplayValue("old@example.com");
-  expect(screen.getByLabelText(checkboxLabel)).toBeChecked();
   type("Email", "new@example.com");
+  fireEvent.click(screen.getByLabelText(checkboxLabel));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await screen.findByText("Profile updated");
   expect(updateProfile).toHaveBeenCalledWith(
-    expect.objectContaining({
-      email: "new@example.com",
-      emailReminders: [EmailReminder.CANCEL_BY],
-    }),
+    expect.objectContaining({ email: "new@example.com", emailReminders: sent }),
     expect.anything(),
-  );
-
-  fireEvent.click(screen.getByLabelText(checkboxLabel));
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() =>
-    expect(updateProfile).toHaveBeenLastCalledWith(
-      expect.objectContaining({ emailReminders: [] }),
-      expect.anything(),
-    ),
   );
 });
 
