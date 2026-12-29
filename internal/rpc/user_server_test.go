@@ -41,15 +41,16 @@ func TestGetAndUpdateProfile(t *testing.T) {
 	require.True(t, proto.Equal(want, res.Msg.GetProfile()), "profile: %v", res.Msg.GetProfile())
 
 	email := gofakeit.Email()
+	reminders := []yabav1.EmailReminder{yabav1.EmailReminder_EMAIL_REMINDER_CARD_RENEWAL}
 	updated, err := client.UpdateProfile(t.Context(),
-		connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email, EmailReminders: true}))
+		connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email, EmailReminders: reminders}))
 	require.NoError(t, err)
 	require.Equal(t, email, updated.Msg.GetProfile().GetEmail())
 
 	res, err = client.GetProfile(t.Context(), connect.NewRequest(&yabav1.GetProfileRequest{}))
 	require.NoError(t, err)
 	require.Equal(t, email, res.Msg.GetProfile().GetEmail())
-	require.True(t, res.Msg.GetProfile().GetEmailReminders())
+	require.Equal(t, reminders, res.Msg.GetProfile().GetEmailReminders())
 
 	_, err = client.UpdateProfile(t.Context(), connect.NewRequest(&yabav1.UpdateProfileRequest{Email: "not-an-email"}))
 	require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err), "malformed email")

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	yabav1 "yaba/gen/yaba/v1"
 	"yaba/internal/ctxutil"
 	"yaba/internal/database"
 	"yaba/internal/model"
@@ -24,7 +25,7 @@ func TestRun(t *testing.T) {
 
 	pool := helper.GetTestPool()
 
-	newUser := func(name string, reminders bool) uuid.UUID {
+	newUser := func(name string, reminders ...string) uuid.UUID {
 		id, err := user.CreateNewUser(t.Context(), pool, name, "password")
 		require.NoError(t, err)
 
@@ -32,7 +33,7 @@ func TestRun(t *testing.T) {
 		require.NoError(t, err)
 
 		u.Email = sql.NullString{String: name + "@example.com", Valid: true}
-		u.EmailReminders = reminders
+		u.EmailReminders = append(u.EmailReminders, reminders...)
 		require.NoError(t, database.UpdateUser(t.Context(), pool, u))
 
 		return *id
@@ -49,7 +50,7 @@ func TestRun(t *testing.T) {
 		return card
 	}
 
-	in, out := newUser("in", true), newUser("out", false)
+	in, out := newUser("in", yabav1.EmailReminder_EMAIL_REMINDER_CARD_RENEWAL.String()), newUser("out")
 	soon := newCard(in, "soon", today.AddDate(0, 0, 7))
 	newCard(in, "past", today.AddDate(-2, 0, 7))
 	newCard(in, "later", today.AddDate(0, 0, 60))

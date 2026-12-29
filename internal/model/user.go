@@ -11,5 +11,5 @@ type User struct {
 	Username       string         `db:"username"`
 	PasswordHash   []byte         `db:"password_hash"`
 	Email          sql.NullString `db:"email"`
-	EmailReminders bool           `db:"email_reminders"`
+	EmailReminders []string       `db:"email_reminders"`
 }

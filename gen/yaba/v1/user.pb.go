@@ -22,15 +22,62 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// EmailReminder is a kind of email that users can opt in to. The names are stored in the database.
+type EmailReminder int32
+
+const (
+	EmailReminder_EMAIL_REMINDER_UNSPECIFIED EmailReminder = 0
+	// Sent before a card renews.
+	EmailReminder_EMAIL_REMINDER_CARD_RENEWAL EmailReminder = 1
+)
+
+// Enum value maps for EmailReminder.
+var (
+	EmailReminder_name = map[int32]string{
+		0: "EMAIL_REMINDER_UNSPECIFIED",
+		1: "EMAIL_REMINDER_CARD_RENEWAL",
+	}
+	EmailReminder_value = map[string]int32{
+		"EMAIL_REMINDER_UNSPECIFIED":  0,
+		"EMAIL_REMINDER_CARD_RENEWAL": 1,
+	}
+)
+
+func (x EmailReminder) Enum() *EmailReminder {
+	p := new(EmailReminder)
+	*p = x
+	return p
+}
+
+func (x EmailReminder) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EmailReminder) Descriptor() protoreflect.EnumDescriptor {
+	return file_yaba_v1_user_proto_enumTypes[0].Descriptor()
+}
+
+func (EmailReminder) Type() protoreflect.EnumType {
+	return &file_yaba_v1_user_proto_enumTypes[0]
+}
+
+func (x EmailReminder) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EmailReminder.Descriptor instead.
+func (EmailReminder) EnumDescriptor() ([]byte, []int) {
+	return file_yaba_v1_user_proto_rawDescGZIP(), []int{0}
+}
+
 // Profile is the signed-in user's account.
 type Profile struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Username string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
 	// Empty when unset.
-	Email string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
-	// Whether to email the user before their cards renew.
-	EmailReminders bool `protobuf:"varint,4,opt,name=email_reminders,json=emailReminders,proto3" json:"email_reminders,omitempty"`
+	Email          string          `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	EmailReminders []EmailReminder `protobuf:"varint,4,rep,packed,name=email_reminders,json=emailReminders,proto3,enum=yaba.v1.EmailReminder" json:"email_reminders,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -86,11 +133,11 @@ func (x *Profile) GetEmail() string {
 	return ""
 }
 
-func (x *Profile) GetEmailReminders() bool {
+func (x *Profile) GetEmailReminders() []EmailReminder {
 	if x != nil {
 		return x.EmailReminders
 	}
-	return false
+	return nil
 }
 
 type GetProfileRequest struct {
@@ -174,9 +221,10 @@ func (x *GetProfileResponse) GetProfile() *Profile {
 }
 
 type UpdateProfileRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Email          string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
-	EmailReminders bool                   `protobuf:"varint,2,opt,name=email_reminders,json=emailReminders,proto3" json:"email_reminders,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Email string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	// Replaces the current list.
+	EmailReminders []EmailReminder `protobuf:"varint,2,rep,packed,name=email_reminders,json=emailReminders,proto3,enum=yaba.v1.EmailReminder" json:"email_reminders,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -218,11 +266,11 @@ func (x *UpdateProfileRequest) GetEmail() string {
 	return ""
 }
 
-func (x *UpdateProfileRequest) GetEmailReminders() bool {
+func (x *UpdateProfileRequest) GetEmailReminders() []EmailReminder {
 	if x != nil {
 		return x.EmailReminders
 	}
-	return false
+	return nil
 }
 
 type UpdateProfileResponse struct {
@@ -361,25 +409,28 @@ var File_yaba_v1_user_proto protoreflect.FileDescriptor
 
 const file_yaba_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\x12yaba/v1/user.proto\x12\ayaba.v1\x1a\x1bbuf/validate/validate.proto\"t\n" +
+	"\x12yaba/v1/user.proto\x12\ayaba.v1\x1a\x1bbuf/validate/validate.proto\"\x8c\x01\n" +
 	"\aProfile\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x14\n" +
-	"\x05email\x18\x03 \x01(\tR\x05email\x12'\n" +
-	"\x0femail_reminders\x18\x04 \x01(\bR\x0eemailReminders\"\x13\n" +
+	"\x05email\x18\x03 \x01(\tR\x05email\x12?\n" +
+	"\x0femail_reminders\x18\x04 \x03(\x0e2\x16.yaba.v1.EmailReminderR\x0eemailReminders\"\x13\n" +
 	"\x11GetProfileRequest\"@\n" +
 	"\x12GetProfileResponse\x12*\n" +
-	"\aprofile\x18\x01 \x01(\v2\x10.yaba.v1.ProfileR\aprofile\"a\n" +
+	"\aprofile\x18\x01 \x01(\v2\x10.yaba.v1.ProfileR\aprofile\"\x8c\x01\n" +
 	"\x14UpdateProfileRequest\x12 \n" +
 	"\x05email\x18\x01 \x01(\tB\n" +
-	"\xbaH\a\xc8\x01\x01r\x02`\x01R\x05email\x12'\n" +
-	"\x0femail_reminders\x18\x02 \x01(\bR\x0eemailReminders\"C\n" +
+	"\xbaH\a\xc8\x01\x01r\x02`\x01R\x05email\x12R\n" +
+	"\x0femail_reminders\x18\x02 \x03(\x0e2\x16.yaba.v1.EmailReminderB\x11\xbaH\x0e\x92\x01\v\x18\x01\"\a\x82\x01\x04\x10\x01 \x00R\x0eemailReminders\"C\n" +
 	"\x15UpdateProfileResponse\x12*\n" +
 	"\aprofile\x18\x01 \x01(\v2\x10.yaba.v1.ProfileR\aprofile\"w\n" +
 	"\x15ChangePasswordRequest\x122\n" +
 	"\x10current_password\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x0fcurrentPassword\x12*\n" +
 	"\fnew_password\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vnewPassword\"\x18\n" +
-	"\x16ChangePasswordResponse2\xfc\x01\n" +
+	"\x16ChangePasswordResponse*P\n" +
+	"\rEmailReminder\x12\x1e\n" +
+	"\x1aEMAIL_REMINDER_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bEMAIL_REMINDER_CARD_RENEWAL\x10\x012\xfc\x01\n" +
 	"\vUserService\x12J\n" +
 	"\n" +
 	"GetProfile\x12\x1a.yaba.v1.GetProfileRequest\x1a\x1b.yaba.v1.GetProfileResponse\"\x03\x90\x02\x01\x12N\n" +
@@ -399,30 +450,34 @@ func file_yaba_v1_user_proto_rawDescGZIP() []byte {
 	return file_yaba_v1_user_proto_rawDescData
 }
 
+var file_yaba_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_yaba_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_yaba_v1_user_proto_goTypes = []any{
-	(*Profile)(nil),                // 0: yaba.v1.Profile
-	(*GetProfileRequest)(nil),      // 1: yaba.v1.GetProfileRequest
-	(*GetProfileResponse)(nil),     // 2: yaba.v1.GetProfileResponse
-	(*UpdateProfileRequest)(nil),   // 3: yaba.v1.UpdateProfileRequest
-	(*UpdateProfileResponse)(nil),  // 4: yaba.v1.UpdateProfileResponse
-	(*ChangePasswordRequest)(nil),  // 5: yaba.v1.ChangePasswordRequest
-	(*ChangePasswordResponse)(nil), // 6: yaba.v1.ChangePasswordResponse
+	(EmailReminder)(0),             // 0: yaba.v1.EmailReminder
+	(*Profile)(nil),                // 1: yaba.v1.Profile
+	(*GetProfileRequest)(nil),      // 2: yaba.v1.GetProfileRequest
+	(*GetProfileResponse)(nil),     // 3: yaba.v1.GetProfileResponse
+	(*UpdateProfileRequest)(nil),   // 4: yaba.v1.UpdateProfileRequest
+	(*UpdateProfileResponse)(nil),  // 5: yaba.v1.UpdateProfileResponse
+	(*ChangePasswordRequest)(nil),  // 6: yaba.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil), // 7: yaba.v1.ChangePasswordResponse
 }
 var file_yaba_v1_user_proto_depIdxs = []int32{
-	0, // 0: yaba.v1.GetProfileResponse.profile:type_name -> yaba.v1.Profile
-	0, // 1: yaba.v1.UpdateProfileResponse.profile:type_name -> yaba.v1.Profile
-	1, // 2: yaba.v1.UserService.GetProfile:input_type -> yaba.v1.GetProfileRequest
-	3, // 3: yaba.v1.UserService.UpdateProfile:input_type -> yaba.v1.UpdateProfileRequest
-	5, // 4: yaba.v1.UserService.ChangePassword:input_type -> yaba.v1.ChangePasswordRequest
-	2, // 5: yaba.v1.UserService.GetProfile:output_type -> yaba.v1.GetProfileResponse
-	4, // 6: yaba.v1.UserService.UpdateProfile:output_type -> yaba.v1.UpdateProfileResponse
-	6, // 7: yaba.v1.UserService.ChangePassword:output_type -> yaba.v1.ChangePasswordResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0, // 0: yaba.v1.Profile.email_reminders:type_name -> yaba.v1.EmailReminder
+	1, // 1: yaba.v1.GetProfileResponse.profile:type_name -> yaba.v1.Profile
+	0, // 2: yaba.v1.UpdateProfileRequest.email_reminders:type_name -> yaba.v1.EmailReminder
+	1, // 3: yaba.v1.UpdateProfileResponse.profile:type_name -> yaba.v1.Profile
+	2, // 4: yaba.v1.UserService.GetProfile:input_type -> yaba.v1.GetProfileRequest
+	4, // 5: yaba.v1.UserService.UpdateProfile:input_type -> yaba.v1.UpdateProfileRequest
+	6, // 6: yaba.v1.UserService.ChangePassword:input_type -> yaba.v1.ChangePasswordRequest
+	3, // 7: yaba.v1.UserService.GetProfile:output_type -> yaba.v1.GetProfileResponse
+	5, // 8: yaba.v1.UserService.UpdateProfile:output_type -> yaba.v1.UpdateProfileResponse
+	7, // 9: yaba.v1.UserService.ChangePassword:output_type -> yaba.v1.ChangePasswordResponse
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_yaba_v1_user_proto_init() }
@@ -435,13 +490,14 @@ func file_yaba_v1_user_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yaba_v1_user_proto_rawDesc), len(file_yaba_v1_user_proto_rawDesc)),
-			NumEnums:      0,
+			NumEnums:      1,
 			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_yaba_v1_user_proto_goTypes,
 		DependencyIndexes: file_yaba_v1_user_proto_depIdxs,
+		EnumInfos:         file_yaba_v1_user_proto_enumTypes,
 		MessageInfos:      file_yaba_v1_user_proto_msgTypes,
 	}.Build()
 	File_yaba_v1_user_proto = out.File

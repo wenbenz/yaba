@@ -4,14 +4,20 @@ package yaba.v1;
 
 import "buf/validate/validate.proto";
 
+// EmailReminder is a kind of email that users can opt in to. The names are stored in the database.
+enum EmailReminder {
+  EMAIL_REMINDER_UNSPECIFIED = 0;
+  // Sent before a card renews.
+  EMAIL_REMINDER_CARD_RENEWAL = 1;
+}
+
 // Profile is the signed-in user's account.
 message Profile {
   string id = 1;
   string username = 2;
   // Empty when unset.
   string email = 3;
-  // Whether to email the user before their cards renew.
-  bool email_reminders = 4;
+  repeated EmailReminder email_reminders = 4;
 }
 
 // UserService manages the signed-in user's account.
@@ -34,7 +40,14 @@ message UpdateProfileRequest {
     (buf.validate.field).required = true,
     (buf.validate.field).string.email = true
   ];
-  bool email_reminders = 2;
+  // Replaces the current list.
+  repeated EmailReminder email_reminders = 2 [
+    (buf.validate.field).repeated.unique = true,
+    (buf.validate.field).repeated.items.enum = {
+      defined_only: true
+      not_in: [0]
+    }
+  ];
 }
 
 message UpdateProfileResponse {

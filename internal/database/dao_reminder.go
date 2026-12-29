@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"time"
+	yabav1 "yaba/gen/yaba/v1"
 
 	"github.com/Masterminds/squirrel"
 	"github.com/georgysavva/scany/v2/pgxscan"
@@ -27,7 +28,9 @@ func ListReminderCards(ctx context.Context, pool *pgxpool.Pool) ([]*ReminderCard
 		Select("pm.id", "pm.display_name", "pm.cancel_by_date", "pm.reminded_for", "u.email").
 		From("payment_method pm").
 		Join("user_profile u ON u.id = pm.owner").
-		Where("u.email_reminders AND pm.cancel_by_date IS NOT NULL").
+		Where("? = ANY(u.email_reminders)", yabav1.EmailReminder_EMAIL_REMINDER_CARD_RENEWAL.String()).
+		Where("pm.cancel_by_date IS NOT NULL").
+		PlaceholderFormat(squirrel.Dollar).
 		ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("failed to build query: %w", err)

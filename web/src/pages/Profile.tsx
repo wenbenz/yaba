@@ -11,7 +11,7 @@ import {
 import { Checkbox } from "../components/ui/checkbox";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
-import { UserService } from "../gen/yaba/v1/user_pb";
+import { EmailReminder, UserService } from "../gen/yaba/v1/user_pb";
 
 const onError = (e: ConnectError) => toast.error(e.rawMessage);
 
@@ -39,7 +39,7 @@ export default function Profile() {
             const form = new FormData(e.currentTarget);
             updateProfile.mutate({
               email: form.get("email") as string,
-              emailReminders: form.has("emailReminders"),
+              emailReminders: form.getAll("emailReminders").map(Number),
             });
           }}
         >
@@ -55,15 +55,16 @@ export default function Profile() {
           />
           <div className="flex items-center gap-2">
             <Checkbox
-              id="emailReminders"
+              id="cardRenewal"
               name="emailReminders"
+              value={EmailReminder.CARD_RENEWAL}
               disabled={!data}
               key={String(emailReminders)}
-              defaultChecked={emailReminders}
+              defaultChecked={emailReminders?.includes(
+                EmailReminder.CARD_RENEWAL,
+              )}
             />
-            <Label htmlFor="emailReminders">
-              Email me before my cards renew
-            </Label>
+            <Label htmlFor="cardRenewal">Email me before my cards renew</Label>
           </div>
           <Button type="submit">Save</Button>
         </form>

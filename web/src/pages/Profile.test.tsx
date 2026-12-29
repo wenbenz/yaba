@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Toaster } from "../components/ui/sonner";
-import { UserService } from "../gen/yaba/v1/user_pb";
+import { EmailReminder, UserService } from "../gen/yaba/v1/user_pb";
 import Profile from "./Profile";
 
 function renderProfile(impl: Partial<ServiceImpl<typeof UserService>>) {
@@ -46,7 +46,7 @@ it("prefills the profile and updates it", async () => {
   expect(updateProfile).toHaveBeenCalledWith(
     expect.objectContaining({
       email: "new@example.com",
-      emailReminders: true,
+      emailReminders: [EmailReminder.CARD_RENEWAL],
     }),
     expect.anything(),
   );
