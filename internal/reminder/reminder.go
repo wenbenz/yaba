@@ -41,7 +41,7 @@ func Run(ctx context.Context, pool *pgxpool.Pool, send SendFunc) {
 func remind(ctx context.Context, pool *pgxpool.Pool, send SendFunc, card *database.ReminderCard) error {
 	date := card.CancelByDate.Format("January 2, 2006")
 	subject := fmt.Sprintf("%s: cancel by %s", card.DisplayName, date)
-	body := fmt.Sprintf("If you don't want to keep your card %q, cancel it by %s.\n\n"+
+	body := fmt.Sprintf("If you don't want to keep %s, cancel it by %s.\n\n"+
 		"You can turn these reminders off in your YABA profile.", card.DisplayName, date)
 
 	if err := send(card.Email, subject, body); err != nil {
