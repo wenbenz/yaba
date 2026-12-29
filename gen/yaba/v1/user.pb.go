@@ -22,24 +22,24 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// EmailReminder is a kind of email that users can opt in to. The names are stored in the database.
+// EmailReminder is a kind of email that users can opt in to.
 type EmailReminder int32
 
 const (
 	EmailReminder_EMAIL_REMINDER_UNSPECIFIED EmailReminder = 0
 	// Sent before a card's cancel-by date.
-	EmailReminder_EMAIL_REMINDER_CARD_RENEWAL EmailReminder = 1
+	EmailReminder_EMAIL_REMINDER_CANCEL_BY EmailReminder = 1
 )
 
 // Enum value maps for EmailReminder.
 var (
 	EmailReminder_name = map[int32]string{
 		0: "EMAIL_REMINDER_UNSPECIFIED",
-		1: "EMAIL_REMINDER_CARD_RENEWAL",
+		1: "EMAIL_REMINDER_CANCEL_BY",
 	}
 	EmailReminder_value = map[string]int32{
-		"EMAIL_REMINDER_UNSPECIFIED":  0,
-		"EMAIL_REMINDER_CARD_RENEWAL": 1,
+		"EMAIL_REMINDER_UNSPECIFIED": 0,
+		"EMAIL_REMINDER_CANCEL_BY":   1,
 	}
 )
 
@@ -427,10 +427,10 @@ const file_yaba_v1_user_proto_rawDesc = "" +
 	"\x15ChangePasswordRequest\x122\n" +
 	"\x10current_password\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x0fcurrentPassword\x12*\n" +
 	"\fnew_password\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vnewPassword\"\x18\n" +
-	"\x16ChangePasswordResponse*P\n" +
+	"\x16ChangePasswordResponse*M\n" +
 	"\rEmailReminder\x12\x1e\n" +
-	"\x1aEMAIL_REMINDER_UNSPECIFIED\x10\x00\x12\x1f\n" +
-	"\x1bEMAIL_REMINDER_CARD_RENEWAL\x10\x012\xfc\x01\n" +
+	"\x1aEMAIL_REMINDER_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18EMAIL_REMINDER_CANCEL_BY\x10\x012\xfc\x01\n" +
 	"\vUserService\x12J\n" +
 	"\n" +
 	"GetProfile\x12\x1a.yaba.v1.GetProfileRequest\x1a\x1b.yaba.v1.GetProfileResponse\"\x03\x90\x02\x01\x12N\n" +

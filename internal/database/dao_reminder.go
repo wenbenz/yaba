@@ -26,8 +26,8 @@ func ListReminderCards(ctx context.Context, pool *pgxpool.Pool) ([]*ReminderCard
 		Select("pm.id", "pm.display_name", "pm.cancel_by_date", "u.email").
 		From("payment_method pm").
 		Join("user_profile u ON u.id = pm.owner").
-		Where("? = ANY(u.email_reminders)", yabav1.EmailReminder_EMAIL_REMINDER_CARD_RENEWAL.String()).
-		Where("pm.cancel_by_date BETWEEN current_date AND current_date + 30").
+		Where("? = ANY(u.email_reminders)", yabav1.EmailReminder_EMAIL_REMINDER_CANCEL_BY).
+		Where("pm.cancel_by_date::date BETWEEN current_date AND current_date + 30").
 		Where("pm.reminded_for IS DISTINCT FROM pm.cancel_by_date").
 		PlaceholderFormat(squirrel.Dollar).
 		ToSql()

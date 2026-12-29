@@ -53,19 +53,16 @@ export default function Profile() {
             key={email}
             defaultValue={email}
           />
-          <div className="flex items-center gap-2">
+          <Label>
             <Checkbox
-              id="cardRenewal"
               name="emailReminders"
-              value={EmailReminder.CARD_RENEWAL}
+              value={EmailReminder.CANCEL_BY}
               disabled={!data}
               key={String(emailReminders)}
-              defaultChecked={emailReminders?.includes(
-                EmailReminder.CARD_RENEWAL,
-              )}
+              defaultChecked={emailReminders?.includes(EmailReminder.CANCEL_BY)}
             />
-            <Label htmlFor="cardRenewal">Email me before my cards renew</Label>
-          </div>
+            Email me before a card's cancel-by date
+          </Label>
           <Button type="submit">Save</Button>
         </form>
         <form

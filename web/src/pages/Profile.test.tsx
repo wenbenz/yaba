@@ -15,7 +15,12 @@ import Profile from "./Profile";
 function renderProfile(impl: Partial<ServiceImpl<typeof UserService>>) {
   const transport = createRouterTransport((router) =>
     router.service(UserService, {
-      getProfile: () => ({ profile: { email: "old@example.com" } }),
+      getProfile: () => ({
+        profile: {
+          email: "old@example.com",
+          emailReminders: [EmailReminder.CANCEL_BY],
+        },
+      }),
       ...impl,
     }),
   );
@@ -38,15 +43,17 @@ it("prefills the profile and updates it", async () => {
 
   expect(screen.getByLabelText("Email")).toBeDisabled();
   await screen.findByDisplayValue("old@example.com");
+  expect(
+    screen.getByLabelText("Email me before a card's cancel-by date"),
+  ).toBeChecked();
   type("Email", "new@example.com");
-  fireEvent.click(screen.getByLabelText("Email me before my cards renew"));
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await screen.findByText("Profile updated");
   expect(updateProfile).toHaveBeenCalledWith(
     expect.objectContaining({
       email: "new@example.com",
-      emailReminders: [EmailReminder.CARD_RENEWAL],
+      emailReminders: [EmailReminder.CANCEL_BY],
     }),
     expect.anything(),
   );

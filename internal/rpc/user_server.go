@@ -46,11 +46,7 @@ func (s *UserServer) UpdateProfile(
 	}
 
 	u.Email = sql.NullString{String: req.Msg.GetEmail(), Valid: true}
-
-	u.EmailReminders = make([]string, len(req.Msg.GetEmailReminders()))
-	for i, r := range req.Msg.GetEmailReminders() {
-		u.EmailReminders[i] = r.String()
-	}
+	u.EmailReminders = req.Msg.GetEmailReminders()
 
 	if err = database.UpdateUser(ctx, s.Pool, u); err != nil {
 		if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == "23505" {
@@ -80,15 +76,10 @@ func (s *UserServer) ChangePassword(
 }
 
 func toProfile(u *model.User) *yabav1.Profile {
-	reminders := make([]yabav1.EmailReminder, len(u.EmailReminders))
-	for i, name := range u.EmailReminders {
-		reminders[i] = yabav1.EmailReminder(yabav1.EmailReminder_value[name])
-	}
-
 	return &yabav1.Profile{
 		Id:             u.ID.String(),
 		Username:       u.Username,
 		Email:          u.Email.String,
-		EmailReminders: reminders,
+		EmailReminders: u.EmailReminders,
 	}
 }
