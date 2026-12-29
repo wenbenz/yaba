@@ -1,13 +1,12 @@
-import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { useMutation, useQuery } from "@connectrpc/connect-query";
+import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt";
+import { useQuery } from "@connectrpc/connect-query";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { toast } from "sonner";
+import { UploadFile } from "../components/UploadFile";
 import { Button } from "../components/ui/button";
 import { DataTable, type DataTableFeatures } from "../components/ui/data-table";
 import { DateRangePicker } from "../components/ui/date-picker";
-import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Select } from "../components/ui/select";
 import { BudgetService } from "../gen/yaba/v1/budget_pb";
@@ -16,20 +15,20 @@ import {
   type Expenditure as Row,
 } from "../gen/yaba/v1/expenditure_pb";
 import { PaymentMethodService } from "../gen/yaba/v1/payment_method_pb";
-import { utc } from "../lib/date";
 import { formatMoney } from "../lib/money";
-import { accept, readExpenditures } from "../lib/upload";
 
 const helper = createColumnHelper<DataTableFeatures, Row>();
 
-const fail = (e: Error) => toast.error(e.message);
+const utc = (d: Date) =>
+  timestampFromDate(
+    new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())),
+  );
 
 export default function Expenditure() {
   const [range, setRange] = useState<DateRange>();
   const [methodId, setMethodId] = useState("");
   const [category, setCategory] = useState("");
   const [limit, setLimit] = useState(10);
-  const [uploadMethodId, setUploadMethodId] = useState("");
   const list = useQuery(ExpenditureService.method.listExpenditures, {
     since: range?.from && utc(range.from),
     until: range?.to && utc(range.to),
@@ -39,13 +38,6 @@ export default function Expenditure() {
   });
   const methods = useQuery(PaymentMethodService.method.listPaymentMethods, {});
   const budgets = useQuery(BudgetService.method.listBudgets, { limit: 1 });
-  const create = useMutation(ExpenditureService.method.createExpenditures, {
-    onSuccess: () => {
-      toast.success("Expenditures uploaded");
-      list.refetch();
-    },
-    onError: fail,
-  });
   const columns = useMemo(
     () =>
       helper.columns([
@@ -123,31 +115,10 @@ export default function Expenditure() {
         Load more
       </Button>
       <div className="flex flex-wrap items-end gap-4">
-        <Label>
-          Upload payment method
-          <Select
-            value={uploadMethodId}
-            onChange={(e) => setUploadMethodId(e.target.value)}
-          >
-            <option value="">None</option>
-            {methodOptions}
-          </Select>
-        </Label>
-        <Label>
-          Upload file
-          <Input
-            type="file"
-            accept={accept}
-            onChange={(e) => {
-              const input = e.currentTarget;
-              const file = input.files![0];
-              input.value = "";
-              readExpenditures(file, uploadMethodId)
-                .then((expenditures) => create.mutate({ expenditures }))
-                .catch(fail);
-            }}
-          />
-        </Label>
+        <UploadFile
+          methodOptions={methodOptions}
+          onUploaded={() => list.refetch()}
+        />
         <a
           download
           href={`/api/export/expenditure?startDate=0000-01-01&endDate=${new Date().toLocaleDateString("en-CA")}`}
