@@ -27,7 +27,7 @@ type EmailReminder int32
 
 const (
 	EmailReminder_EMAIL_REMINDER_UNSPECIFIED EmailReminder = 0
-	// Sent before a card renews.
+	// Sent before a card's cancel-by date.
 	EmailReminder_EMAIL_REMINDER_CARD_RENEWAL EmailReminder = 1
 )
 

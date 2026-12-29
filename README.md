@@ -33,7 +33,7 @@ docker compose up
 ```
 
 ### Email reminders
-Users can opt in, on their profile page, to an email 30 days before a card's cancel-by date and each anniversary of it.
+Users can opt in, on their profile page, to an email 30 days before a card's cancel-by date.
 To enable sending, set these on the server:
 
 | Variable | Example | |

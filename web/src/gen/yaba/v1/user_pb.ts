@@ -167,7 +167,7 @@ export enum EmailReminder {
   UNSPECIFIED = 0,
 
   /**
-   * Sent before a card renews.
+   * Sent before a card's cancel-by date.
    *
    * @generated from enum value: EMAIL_REMINDER_CARD_RENEWAL = 1;
    */

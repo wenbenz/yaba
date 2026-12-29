@@ -7,7 +7,7 @@ import "buf/validate/validate.proto";
 // EmailReminder is a kind of email that users can opt in to. The names are stored in the database.
 enum EmailReminder {
   EMAIL_REMINDER_UNSPECIFIED = 0;
-  // Sent before a card renews.
+  // Sent before a card's cancel-by date.
   EMAIL_REMINDER_CARD_RENEWAL = 1;
 }
 

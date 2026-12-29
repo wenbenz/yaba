@@ -52,14 +52,14 @@ func TestRun(t *testing.T) {
 
 	in, out := newUser("in", yabav1.EmailReminder_EMAIL_REMINDER_CARD_RENEWAL.String()), newUser("out")
 	soon := newCard(in, "soon", today.AddDate(0, 0, 7))
-	newCard(in, "past", today.AddDate(-2, 0, 7))
+	newCard(in, "past", today.AddDate(0, 0, -1))
 	newCard(in, "later", today.AddDate(0, 0, 60))
 	newCard(out, "opted out", today.AddDate(0, 0, 7))
 
 	var sent []string
 
 	send := func(to, subject, _ string) error {
-		name, _, _ := strings.Cut(subject, " renews on ")
+		name, _, _ := strings.Cut(subject, ": cancel by ")
 		sent = append(sent, to+" "+name)
 
 		return nil
@@ -68,12 +68,12 @@ func TestRun(t *testing.T) {
 	require.ErrorIs(t, reminder.Run(t.Context(), pool, func(_, _, _ string) error { return errSend }), errSend)
 
 	require.NoError(t, reminder.Run(t.Context(), pool, send))
-	require.ElementsMatch(t, []string{"in@example.com soon", "in@example.com past"}, sent, "failed sends are retried")
+	require.Equal(t, []string{"in@example.com soon"}, sent, "failed sends are retried")
 
 	sent = nil
 
 	require.NoError(t, reminder.Run(t.Context(), pool, send))
-	require.Empty(t, sent, "one reminder per renewal")
+	require.Empty(t, sent, "one reminder per date")
 
 	soon.CancelByDate.Time = today.AddDate(0, 0, 8)
 	require.NoError(t, database.UpdatePaymentMethod(ctxutil.WithUser(t.Context(), in), pool, soon))
