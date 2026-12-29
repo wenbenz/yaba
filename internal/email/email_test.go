@@ -1,6 +1,7 @@
 package email_test
 
 import (
+	"io"
 	"mime"
 	"net"
 	"net/mail"
@@ -62,10 +63,18 @@ func TestSend(t *testing.T) {
 
 	msg, err := mail.ReadMessage(strings.NewReader(<-received))
 	require.NoError(t, err)
+	require.Equal(t, "yaba@example.com", msg.Header.Get("From"))
 	require.Equal(t, "user@example.com", msg.Header.Get("To"))
 	require.Empty(t, msg.Header.Get("Bcc"), "the subject must not add headers")
 
 	decoded, err := new(mime.WordDecoder).DecodeHeader(msg.Header.Get("Subject"))
 	require.NoError(t, err)
 	require.Equal(t, subject, decoded)
+
+	body, err := io.ReadAll(msg.Body)
+	require.NoError(t, err)
+	require.Equal(t, "Hello\n", string(body))
+
+	require.NoError(t, listener.Close())
+	require.Error(t, sender.Send("user@example.com", subject, "Hello"), "the server is down")
 }

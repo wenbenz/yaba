@@ -52,6 +52,13 @@ func TestGetAndUpdateProfile(t *testing.T) {
 	require.Equal(t, email, res.Msg.GetProfile().GetEmail())
 	require.Equal(t, reminders, res.Msg.GetProfile().GetEmailReminders())
 
+	_, err = client.UpdateProfile(t.Context(), connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email}))
+	require.NoError(t, err)
+
+	res, err = client.GetProfile(t.Context(), connect.NewRequest(&yabav1.GetProfileRequest{}))
+	require.NoError(t, err)
+	require.Empty(t, res.Msg.GetProfile().GetEmailReminders(), "opted out again")
+
 	_, err = client.UpdateProfile(t.Context(), connect.NewRequest(&yabav1.UpdateProfileRequest{Email: "not-an-email"}))
 	require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err), "malformed email")
 

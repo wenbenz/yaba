@@ -6,7 +6,7 @@ import {
 } from "@connectrpc/connect";
 import { TransportProvider } from "@connectrpc/connect-query";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Toaster } from "../components/ui/sonner";
 import { EmailReminder, UserService } from "../gen/yaba/v1/user_pb";
@@ -40,12 +40,12 @@ const type = (label: string, value: string) =>
 it("prefills the profile and updates it", async () => {
   const updateProfile = vi.fn(() => ({}));
   renderProfile({ updateProfile });
+  const checkboxLabel = "Email me before a card's cancel-by date";
 
   expect(screen.getByLabelText("Email")).toBeDisabled();
+  expect(screen.getByLabelText(checkboxLabel)).toBeDisabled();
   await screen.findByDisplayValue("old@example.com");
-  expect(
-    screen.getByLabelText("Email me before a card's cancel-by date"),
-  ).toBeChecked();
+  expect(screen.getByLabelText(checkboxLabel)).toBeChecked();
   type("Email", "new@example.com");
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
@@ -56,6 +56,15 @@ it("prefills the profile and updates it", async () => {
       emailReminders: [EmailReminder.CANCEL_BY],
     }),
     expect.anything(),
+  );
+
+  fireEvent.click(screen.getByLabelText(checkboxLabel));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() =>
+    expect(updateProfile).toHaveBeenLastCalledWith(
+      expect.objectContaining({ emailReminders: [] }),
+      expect.anything(),
+    ),
   );
 });
 
