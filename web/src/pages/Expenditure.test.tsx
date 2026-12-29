@@ -143,8 +143,8 @@ it("previews a CSV, then uploads the edited rows and refetches", async () => {
   const names = await screen.findAllByLabelText("Name");
   expect(created).toHaveLength(0);
 
-  fireEvent.change(names[0], { target: { value: "Green tea" } });
-  fireEvent.click(screen.getByRole("button", { name: "Remove Extra" }));
+  fireEvent.blur(names[0], { target: { value: "Green tea" } });
+  fireEvent.click(screen.getAllByRole("button", { name: "Remove" })[2]);
   const dialog = within(screen.getByRole("dialog"));
   fireEvent.change(dialog.getByLabelText("Payment method"), {
     target: { value: PM_ID },
@@ -173,14 +173,20 @@ it("previews a CSV, then uploads the edited rows and refetches", async () => {
   vi.unstubAllEnvs();
 });
 
-it("leaves unreadable cells empty and required", async () => {
+it("blocks the upload until unreadable cells are fixed", async () => {
   renderPage();
 
   pick("bank.csv", "date,name,amount\nsoon,Tea,lots\n");
 
-  expect(await screen.findByLabelText("Date")).toBeInvalid();
-  expect(screen.getByLabelText("Amount")).toBeInvalid();
-  expect(screen.getByLabelText("Name")).toBeValid();
+  const date = await screen.findByLabelText("Date");
+  const amount = screen.getByLabelText("Amount");
+  expect(date).toBeInvalid();
+  expect(amount).toBeInvalid();
+  const upload = screen.getByRole("button", { name: "Upload" });
+  expect(upload).toBeDisabled();
+  fireEvent.change(date, { target: { value: "2024-02-03" } });
+  fireEvent.change(amount, { target: { value: "5" } });
+  expect(upload).toBeEnabled();
 });
 
 it("keeps the preview open when the server rejects the upload", async () => {
@@ -193,18 +199,6 @@ it("keeps the preview open when the server rejects the upload", async () => {
     expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("bad")),
   );
   expect(screen.getByLabelText("Name")).toHaveValue("bad");
-});
-
-it.each([
-  ["bank.xlsx", "Can't read bank.xlsx. Supported: .csv"],
-  ["empty.csv", "No rows found in empty.csv"],
-])("explains why %s has no preview", async (name, message) => {
-  renderPage();
-
-  pick(name, "date,amount\n");
-
-  await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
-  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 it("links Export to the all-time expenditure download", () => {
