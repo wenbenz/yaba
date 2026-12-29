@@ -41,16 +41,36 @@ func TestGetAndUpdateProfile(t *testing.T) {
 	require.True(t, proto.Equal(want, res.Msg.GetProfile()), "profile: %v", res.Msg.GetProfile())
 
 	email := gofakeit.Email()
-	updated, err := client.UpdateProfile(t.Context(), connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email}))
+	reminders := []yabav1.EmailReminder{yabav1.EmailReminder_EMAIL_REMINDER_CANCEL_BY}
+	updated, err := client.UpdateProfile(t.Context(),
+		connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email, EmailReminders: reminders}))
 	require.NoError(t, err)
 	require.Equal(t, email, updated.Msg.GetProfile().GetEmail())
 
 	res, err = client.GetProfile(t.Context(), connect.NewRequest(&yabav1.GetProfileRequest{}))
 	require.NoError(t, err)
 	require.Equal(t, email, res.Msg.GetProfile().GetEmail())
+	require.Equal(t, reminders, res.Msg.GetProfile().GetEmailReminders())
+
+	_, err = client.UpdateProfile(t.Context(), connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email}))
+	require.NoError(t, err)
+
+	res, err = client.GetProfile(t.Context(), connect.NewRequest(&yabav1.GetProfileRequest{}))
+	require.NoError(t, err)
+	require.Empty(t, res.Msg.GetProfile().GetEmailReminders(), "opted out again")
 
 	_, err = client.UpdateProfile(t.Context(), connect.NewRequest(&yabav1.UpdateProfileRequest{Email: "not-an-email"}))
 	require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err), "malformed email")
+
+	for _, invalid := range [][]yabav1.EmailReminder{
+		{yabav1.EmailReminder_EMAIL_REMINDER_UNSPECIFIED},
+		{99},
+		{yabav1.EmailReminder_EMAIL_REMINDER_CANCEL_BY, yabav1.EmailReminder_EMAIL_REMINDER_CANCEL_BY},
+	} {
+		_, err = client.UpdateProfile(t.Context(),
+			connect.NewRequest(&yabav1.UpdateProfileRequest{Email: email, EmailReminders: invalid}))
+		require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err), "reminders: %v", invalid)
+	}
 
 	other, _ := newUserClient(t, gofakeit.Username(), "password")
 

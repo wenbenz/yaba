@@ -2,8 +2,8 @@
 // @generated from file yaba/v1/user.proto (package yaba.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../buf/validate/validate_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file yaba/v1/user.proto.
  */
 export const file_yaba_v1_user: GenFile = /*@__PURE__*/
-  fileDesc("ChJ5YWJhL3YxL3VzZXIucHJvdG8SB3lhYmEudjEiNgoHUHJvZmlsZRIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRINCgVlbWFpbBgDIAEoCSITChFHZXRQcm9maWxlUmVxdWVzdCI3ChJHZXRQcm9maWxlUmVzcG9uc2USIQoHcHJvZmlsZRgBIAEoCzIQLnlhYmEudjEuUHJvZmlsZSIxChRVcGRhdGVQcm9maWxlUmVxdWVzdBIZCgVlbWFpbBgBIAEoCUIKukgHyAEBcgJgASI6ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USIQoHcHJvZmlsZRgBIAEoCzIQLnlhYmEudjEuUHJvZmlsZSJZChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSIQoQY3VycmVudF9wYXNzd29yZBgBIAEoCUIHukgEcgIQARIdCgxuZXdfcGFzc3dvcmQYAiABKAlCB7pIBHICEAEiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZTL8AQoLVXNlclNlcnZpY2USSgoKR2V0UHJvZmlsZRIaLnlhYmEudjEuR2V0UHJvZmlsZVJlcXVlc3QaGy55YWJhLnYxLkdldFByb2ZpbGVSZXNwb25zZSIDkAIBEk4KDVVwZGF0ZVByb2ZpbGUSHS55YWJhLnYxLlVwZGF0ZVByb2ZpbGVSZXF1ZXN0Gh4ueWFiYS52MS5VcGRhdGVQcm9maWxlUmVzcG9uc2USUQoOQ2hhbmdlUGFzc3dvcmQSHi55YWJhLnYxLkNoYW5nZVBhc3N3b3JkUmVxdWVzdBofLnlhYmEudjEuQ2hhbmdlUGFzc3dvcmRSZXNwb25zZUJuCgtjb20ueWFiYS52MUIJVXNlclByb3RvUAFaF3lhYmEvZ2VuL3lhYmEvdjE7eWFiYXYxogIDWVhYqgIHWWFiYS5WMcoCB1lhYmFcVjHiAhNZYWJhXFYxXEdQQk1ldGFkYXRh6gIIWWFiYTo6VjFiBnByb3RvMw", [file_buf_validate_validate]);
+  fileDesc("ChJ5YWJhL3YxL3VzZXIucHJvdG8SB3lhYmEudjEiZwoHUHJvZmlsZRIKCgJpZBgBIAEoCRIQCgh1c2VybmFtZRgCIAEoCRINCgVlbWFpbBgDIAEoCRIvCg9lbWFpbF9yZW1pbmRlcnMYBCADKA4yFi55YWJhLnYxLkVtYWlsUmVtaW5kZXIiEwoRR2V0UHJvZmlsZVJlcXVlc3QiNwoSR2V0UHJvZmlsZVJlc3BvbnNlEiEKB3Byb2ZpbGUYASABKAsyEC55YWJhLnYxLlByb2ZpbGUidQoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSGQoFZW1haWwYASABKAlCCrpIB8gBAXICYAESQgoPZW1haWxfcmVtaW5kZXJzGAIgAygOMhYueWFiYS52MS5FbWFpbFJlbWluZGVyQhG6SA6SAQsYASIHggEEEAEgACI6ChVVcGRhdGVQcm9maWxlUmVzcG9uc2USIQoHcHJvZmlsZRgBIAEoCzIQLnlhYmEudjEuUHJvZmlsZSJZChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSIQoQY3VycmVudF9wYXNzd29yZBgBIAEoCUIHukgEcgIQARIdCgxuZXdfcGFzc3dvcmQYAiABKAlCB7pIBHICEAEiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZSpNCg1FbWFpbFJlbWluZGVyEh4KGkVNQUlMX1JFTUlOREVSX1VOU1BFQ0lGSUVEEAASHAoYRU1BSUxfUkVNSU5ERVJfQ0FOQ0VMX0JZEAEy/AEKC1VzZXJTZXJ2aWNlEkoKCkdldFByb2ZpbGUSGi55YWJhLnYxLkdldFByb2ZpbGVSZXF1ZXN0GhsueWFiYS52MS5HZXRQcm9maWxlUmVzcG9uc2UiA5ACARJOCg1VcGRhdGVQcm9maWxlEh0ueWFiYS52MS5VcGRhdGVQcm9maWxlUmVxdWVzdBoeLnlhYmEudjEuVXBkYXRlUHJvZmlsZVJlc3BvbnNlElEKDkNoYW5nZVBhc3N3b3JkEh4ueWFiYS52MS5DaGFuZ2VQYXNzd29yZFJlcXVlc3QaHy55YWJhLnYxLkNoYW5nZVBhc3N3b3JkUmVzcG9uc2VCbgoLY29tLnlhYmEudjFCCVVzZXJQcm90b1ABWhd5YWJhL2dlbi95YWJhL3YxO3lhYmF2MaICA1lYWKoCB1lhYmEuVjHKAgdZYWJhXFYx4gITWWFiYVxWMVxHUEJNZXRhZGF0YeoCCFlhYmE6OlYxYgZwcm90bzM", [file_buf_validate_validate]);
 
 /**
  * Profile is the signed-in user's account.
@@ -35,6 +35,11 @@ export type Profile = Message<"yaba.v1.Profile"> & {
    * @generated from field: string email = 3;
    */
   email: string;
+
+  /**
+   * @generated from field: repeated yaba.v1.EmailReminder email_reminders = 4;
+   */
+  emailReminders: EmailReminder[];
 };
 
 /**
@@ -82,6 +87,13 @@ export type UpdateProfileRequest = Message<"yaba.v1.UpdateProfileRequest"> & {
    * @generated from field: string email = 1;
    */
   email: string;
+
+  /**
+   * Replaces the current list.
+   *
+   * @generated from field: repeated yaba.v1.EmailReminder email_reminders = 2;
+   */
+  emailReminders: EmailReminder[];
 };
 
 /**
@@ -142,6 +154,31 @@ export type ChangePasswordResponse = Message<"yaba.v1.ChangePasswordResponse"> &
  */
 export const ChangePasswordResponseSchema: GenMessage<ChangePasswordResponse> = /*@__PURE__*/
   messageDesc(file_yaba_v1_user, 6);
+
+/**
+ * EmailReminder is a kind of email that users can opt in to.
+ *
+ * @generated from enum yaba.v1.EmailReminder
+ */
+export enum EmailReminder {
+  /**
+   * @generated from enum value: EMAIL_REMINDER_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Sent before a card's cancel-by date.
+   *
+   * @generated from enum value: EMAIL_REMINDER_CANCEL_BY = 1;
+   */
+  CANCEL_BY = 1,
+}
+
+/**
+ * Describes the enum yaba.v1.EmailReminder.
+ */
+export const EmailReminderSchema: GenEnum<EmailReminder> = /*@__PURE__*/
+  enumDesc(file_yaba_v1_user, 0);
 
 /**
  * UserService manages the signed-in user's account.
