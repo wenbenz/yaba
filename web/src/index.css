@@ -103,3 +103,9 @@
     color: var(--foreground);
   }
 }
+
+@keyframes slide {
+  to {
+    transform: translateX(400%);
+  }
+}
