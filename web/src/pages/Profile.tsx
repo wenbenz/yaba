@@ -8,17 +8,18 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
+import { Checkbox } from "../components/ui/checkbox";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
-import { UserService } from "../gen/yaba/v1/user_pb";
+import { EmailReminder, UserService } from "../gen/yaba/v1/user_pb";
 
 const onError = (e: ConnectError) => toast.error(e.rawMessage);
 
 export default function Profile() {
   const { data } = useQuery(UserService.method.getProfile);
-  const email = data?.profile?.email;
+  const { email, emailReminders } = data?.profile ?? {};
   const updateProfile = useMutation(UserService.method.updateProfile, {
-    onSuccess: () => toast.success("Email updated"),
+    onSuccess: () => toast.success("Profile updated"),
     onError,
   });
   const changePassword = useMutation(UserService.method.changePassword, {
@@ -35,8 +36,10 @@ export default function Profile() {
           className="grid gap-2"
           onSubmit={(e) => {
             e.preventDefault();
+            const form = new FormData(e.currentTarget);
             updateProfile.mutate({
-              email: new FormData(e.currentTarget).get("email") as string,
+              email: form.get("email") as string,
+              emailReminders: form.getAll("emailReminders").map(Number),
             });
           }}
         >
@@ -50,7 +53,17 @@ export default function Profile() {
             key={email}
             defaultValue={email}
           />
-          <Button type="submit">Update email</Button>
+          <Label>
+            <Checkbox
+              name="emailReminders"
+              value={EmailReminder.CANCEL_BY}
+              disabled={!data}
+              key={String(emailReminders)}
+              defaultChecked={emailReminders?.includes(EmailReminder.CANCEL_BY)}
+            />
+            Email me before a card's cancel-by date
+          </Label>
+          <Button type="submit">Save</Button>
         </form>
         <form
           className="grid gap-2"

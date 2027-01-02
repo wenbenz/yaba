@@ -79,6 +79,7 @@ func GetUserByID(ctx context.Context, pool *pgxpool.Pool, id uuid.UUID) (*model.
 func UpdateUser(ctx context.Context, pool *pgxpool.Pool, user *model.User) error {
 	query, args, err := squirrel.Update("user_profile").
 		Set("email", user.Email).
+		Set("email_reminders", user.EmailReminders).
 		Set("password_hash", user.PasswordHash).
 		Where(squirrel.Eq{"id": user.ID}).
 		PlaceholderFormat(squirrel.Dollar).

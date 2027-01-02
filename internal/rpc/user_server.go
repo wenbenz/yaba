@@ -46,6 +46,7 @@ func (s *UserServer) UpdateProfile(
 	}
 
 	u.Email = sql.NullString{String: req.Msg.GetEmail(), Valid: true}
+	u.EmailReminders = req.Msg.GetEmailReminders()
 
 	if err = database.UpdateUser(ctx, s.Pool, u); err != nil {
 		if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == "23505" {
@@ -76,8 +77,9 @@ func (s *UserServer) ChangePassword(
 
 func toProfile(u *model.User) *yabav1.Profile {
 	return &yabav1.Profile{
-		Id:       u.ID.String(),
-		Username: u.Username,
-		Email:    u.Email.String,
+		Id:             u.ID.String(),
+		Username:       u.Username,
+		Email:          u.Email.String,
+		EmailReminders: u.EmailReminders,
 	}
 }
