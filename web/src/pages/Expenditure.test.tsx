@@ -173,20 +173,36 @@ it("previews a CSV, then uploads the edited rows and refetches", async () => {
   vi.unstubAllEnvs();
 });
 
-it("blocks the upload until unreadable cells are fixed", async () => {
+it("blocks the upload while a date or amount is missing", async () => {
   renderPage();
 
-  pick("bank.csv", "date,name,amount\nsoon,Tea,lots\n");
+  pick("bank.csv", "date,name,amount\n2024-02-03,Tea,5\n");
 
-  const date = await screen.findByLabelText("Date");
-  const amount = screen.getByLabelText("Amount");
-  expect(date).toBeInvalid();
-  expect(amount).toBeInvalid();
-  const upload = screen.getByRole("button", { name: "Upload" });
-  expect(upload).toBeDisabled();
-  fireEvent.change(date, { target: { value: "2024-02-03" } });
-  fireEvent.change(amount, { target: { value: "5" } });
+  const upload = await screen.findByRole("button", { name: "Upload" });
   expect(upload).toBeEnabled();
+  for (const label of ["Date", "Amount"]) {
+    const input = screen.getByLabelText<HTMLInputElement>(label);
+    const { value } = input;
+    fireEvent.change(input, { target: { value: "" } });
+    expect(input).toBeInvalid();
+    expect(upload).toBeDisabled();
+    fireEvent.change(input, { target: { value } });
+    expect(upload).toBeEnabled();
+  }
+});
+
+it("warns about skipped lines and balances that don't add up", async () => {
+  renderPage();
+
+  pick(
+    "bank.csv",
+    "date,name,amount,balance\n2024-02-03,Tea,1.00,9.00\nsoon,Rent,1.00,8.00\n2024-02-05,Gas,1.00,5.00\n",
+  );
+
+  expect(await screen.findByText(/don't add up/)).toHaveTextContent(
+    "Skipped: soon Rent 1.00 8.00",
+  );
+  expect(screen.getAllByLabelText("Name")).toHaveLength(2);
 });
 
 it("keeps the preview open when the server rejects the upload", async () => {
