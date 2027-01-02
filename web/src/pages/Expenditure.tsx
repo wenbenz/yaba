@@ -26,7 +26,8 @@ import {
   type NewExpenditure,
 } from "../gen/yaba/v1/expenditure_pb";
 import { PaymentMethodService } from "../gen/yaba/v1/payment_method_pb";
-import { formatMoney, parseMoney } from "../lib/money";
+import { evaluate } from "../lib/statement/evaluate";
+import { formatMoney } from "../lib/money";
 
 // An undefined date or amount could not be read.
 type Draft = Partial<Omit<NewExpenditure, "$typeName" | "$unknown">>;
@@ -41,30 +42,23 @@ const utc = (d: Date) =>
 
 const fail = (e: Error) => toast.error(e.message);
 
-function parseCsv(text: string, source: string): Draft[] {
-  const [header = [], ...lines] = Papa.parse<string[]>(text, {
-    skipEmptyLines: true,
-  }).data;
-  const cols = header.map((c) => c.trim().toLowerCase().replaceAll(" ", "_"));
-  return lines.map((line) => {
-    const row: Record<string, string> = Object.fromEntries(
-      line.map((v, i) => [cols[i], v.trim()]),
-    );
-    const date = new Date(row.date);
-    return {
-      date: isNaN(+date)
-        ? undefined
-        : /^\d{4}-\d\d-\d\d$/.test(row.date)
-          ? timestampFromDate(date)
-          : utc(date),
-      amount: parseMoney(row.amount ?? ""),
-      name: row.name ?? row.description,
-      budgetCategory: row.budget_category,
-      rewardCategory: row.reward_category?.toUpperCase(),
-      comment: row.comment,
-      source,
-    };
-  });
+function parseCsv(text: string, source: string) {
+  const { transactions, ignored, balanced } = evaluate(
+    Papa.parse<string[]>(text, { skipEmptyLines: true }).data,
+  );
+  const drafts = transactions.map(({ date, name, amount, extra }): Draft => ({
+    date: timestampFromDate(date),
+    name,
+    amount,
+    budgetCategory: extra.budget_category,
+    rewardCategory: extra.reward_category?.toUpperCase(),
+    comment: extra.comment,
+    source,
+  }));
+  const warnings = ignored.map((line) => `Skipped: ${line.join(" ")}`);
+  if (!balanced)
+    warnings.unshift("The amounts don't add up to the balances in the file.");
+  return { drafts, warnings };
 }
 
 export default function Expenditure() {
@@ -180,6 +174,7 @@ function UploadFile({
   const input = useRef<HTMLInputElement>(null);
   const [name, setName] = useState<string>();
   const [drafts, setDrafts] = useState<Draft[]>();
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [paymentMethodId, setPaymentMethodId] = useState("");
   const close = () => setName(undefined);
   const create = useMutation(ExpenditureService.method.createExpenditures, {
@@ -282,7 +277,11 @@ function UploadFile({
           setDrafts(undefined);
           file
             .text()
-            .then((text) => setDrafts(parseCsv(text, file.name)))
+            .then((text) => {
+              const parsed = parseCsv(text, file.name);
+              setDrafts(parsed.drafts);
+              setWarnings(parsed.warnings);
+            })
             .catch(fail);
         }}
       />
@@ -320,6 +319,11 @@ function UploadFile({
                   {methodOptions}
                 </Select>
               </Label>
+              {!!warnings.length && (
+                <p className="max-h-24 overflow-y-auto text-sm whitespace-pre-line text-destructive">
+                  {warnings.join("\n")}
+                </p>
+              )}
               <div className="max-h-[55dvh] min-w-0 overflow-y-auto">
                 <DataTable columns={columns} data={drafts} showAll />
               </div>
