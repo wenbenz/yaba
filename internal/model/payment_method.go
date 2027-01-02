@@ -12,6 +12,7 @@ type PaymentMethod struct {
 	AcquiredDate sql.NullTime `db:"acquired_date"`
 	CancelByDate sql.NullTime `db:"cancel_by_date"`
 	CardType     uuid.UUID    `db:"card_type"`
+	RemindedFor  sql.NullTime `db:"reminded_for"`
 	Rewards      *RewardCard
 }
 

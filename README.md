@@ -31,3 +31,12 @@ Start containers.
 ```shell
 docker compose up
 ```
+
+### Email reminders
+Users can opt in, on their profile page, to one email per card, sent when its cancel-by date is 30 days away or less.
+To enable sending, set these on the server:
+
+| Variable | Example | |
+|---|---|---|
+| `SMTP_ADDR` | `smtp-relay:25` | An SMTP server that needs no login. No email is sent if unset. |
+| `SMTP_FROM` | `yaba@example.com` | The sender's address. |
